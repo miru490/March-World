@@ -1,0 +1,10 @@
+# Preserve bytes on checkout, including mixed source EOL, compiled inputs,
+# world templates, signed data and upstream notices. Do not run filters.
+* -text -ident -filter !working-tree-encoding
+*.uasset binary
+*.umap binary
+*.bin binary
+*.wav binary
+*.glb binary
+*.seed binary
+Notices/** -text -ident -filter !working-tree-encoding

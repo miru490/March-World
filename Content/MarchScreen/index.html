@@ -1,0 +1,3354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf8f7">
+<title>三月 · 相遇与滑动 / 07</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --ink:#282337;--muted:#706779;--rose:#a73059;--line:#e8e2e6;--wash:#f0ebee;
+  --paper:#faf8f7;--mono:ui-monospace,Consolas,monospace;
+  --gutter:clamp(18px,1.65vw,36px);--panel:clamp(290px,22vw,370px);
+  --step:clamp(10px,1.6vh,20px);--radius:16px;
+}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+button,input{color:inherit;font:inherit;cursor:pointer;accent-color:var(--rose);touch-action:manipulation}
+button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550;white-space:nowrap}
+button:hover{border-color:#d0bfc9;background:#f9f1f3}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #df7fa1;outline-offset:3px}
+button.ink{background:var(--ink);color:#fff;border-color:transparent}
+button.ink:hover{background:#5f364f}
+button:disabled, .checks label:has(input:disabled), .knob:has(input:disabled){opacity:.44;cursor:default}
+input:disabled{cursor:default}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{margin:auto;width:min(94.5vw,2400px,calc(177.78vh - 436px + var(--panel) + var(--gutter)));padding:clamp(18px,2.45vh,36px) 0 12px}
+header,.brand,.tools,.viewbar,.head,.playline,.events,.segments,#shots,footer,label{display:flex;align-items:center}
+header,.viewbar,.head,footer{justify-content:space-between}
+header{margin-bottom:clamp(15px,2.1vh,30px)}
+.brand{gap:13px}
+.brand svg{width:46px;height:46px}
+small{display:block;font:600 11px/1.5 var(--mono);letter-spacing:.17em;color:var(--rose)}
+small i{font-style:normal;color:#c093a5;padding-inline:2px}
+h1,h2,h3,p{margin:0}
+h1{font:650 24px/1.38 "Songti SC","Noto Serif SC",SimSun,serif;letter-spacing:.06em}
+h1 span{margin-inline:5px;color:#af7586}
+.tools{gap:9px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) var(--panel);gap:var(--gutter);align-items:start}
+section{min-width:0}
+.viewbar{margin-bottom:var(--step)}
+.segments{gap:2px;border-radius:11px;background:var(--wash);padding:4px}
+.segments button,#shots button{font-size:13px;padding:6px 14px;color:var(--muted);border:0;border-radius:8px;background:transparent}
+.segments button:hover,#shots button:hover{color:var(--rose)}
+.segments button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 5px #381c3921}
+.segments svg{width:16px;height:16px}
+#shots{gap:3px}
+#shots button{padding:6px 13px}
+#shots button[aria-pressed=true]{color:var(--rose);background:#f8e6eb}
+.stage{
+  position:relative;overflow:hidden;isolation:isolate;border-radius:var(--radius);box-shadow:0 5px 24px #59304312;
+  background:conic-gradient(#f2eced 90deg,#fff 90deg 180deg,#f2eced 180deg 270deg,#fff 270deg) 0 0/24px 24px;
+  user-select:none;-webkit-user-select:none;
+}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#comparison span,#note,#exit{position:absolute;pointer-events:none;border:none;color:white;background:#272032ce;border-radius:8px;box-shadow:0 2px 10px #241c3520}
+#comparison span{top:14px;padding:5px 11px;font-size:12px;font-weight:550;white-space:nowrap}
+#oldLabel{left:14px}
+#newLabel{right:14px}
+#cut{position:absolute;inset:0 auto 0 var(--cut,50%);width:36px;display:grid;place-items:center;transform:translateX(-50%);cursor:ew-resize;touch-action:none}
+#cut svg{width:32px;height:32px;border-radius:100%;color:var(--ink);background:#fff;box-shadow:0 2px 12px #25132745;stroke-width:2}
+#cut:focus-visible{outline:none}
+#cut:focus-visible svg,#cut:hover svg{color:var(--rose);outline:2px solid #df7fa1;outline-offset:2px}
+#note{left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;font-size:13px;padding:8px 15px;border-radius:20px}
+#note:empty,#exit{display:none}
+.playline{gap:12px;margin-top:var(--step)}
+#play{border-radius:50%;width:38px;height:38px;padding:0;flex:none}
+#play svg{stroke-width:3.2;width:19px;height:19px}
+#clock{font:14px var(--mono);color:#8c8192;min-width:54px}
+#clock b{color:#514458;font-weight:500}
+#slowLabel{margin-left:auto;white-space:nowrap;font-size:13px}
+label{cursor:pointer;gap:7px}
+input[type=checkbox]{margin:0;width:15px;height:15px}
+.events{gap:10px;flex-wrap:wrap;margin-top:var(--step);font-size:13px}
+.events button{padding:8px 15px}
+#meetDemo{background:var(--rose);border-color:var(--rose);color:#fff}
+#meetDemo svg{width:15px;height:15px}
+#meetDemo:hover{background:#892049}
+#meetDemo.running{box-shadow:0 0 0 3px #f4cfda}
+#hint{margin-left:auto;color:var(--muted)}
+aside{padding:clamp(18px,1.55vw,28px);border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+h2{font-size:18px}
+h3{font-size:14px}
+.head span{font-size:12px;color:var(--muted)}
+#live{display:flex;align-items:center;gap:6px;color:#176960}
+#live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#live.idle{color:var(--muted)}
+#tabs{margin-top:var(--step)}
+#tabs button{flex:1;padding:6px 3px}
+#links{display:grid;gap:var(--step);margin:calc(var(--step) + 3px) 0}
+.encounters,.pins{display:grid;gap:9px;font-size:13px}
+.encounters .head label:has(input:disabled),.clips label:has(input:disabled){cursor:default;opacity:.55}
+#newState{background:#f7f5f6;border-radius:8px;padding:8px 10px;min-height:34px}
+#newState p span::before{background:#34d4db;box-shadow:0 0 0 1px #16596744}
+#newState p span+span::before{background:#ffce61;box-shadow:0 0 0 1px #9d611944}
+#pinLegend{display:flex;align-items:center;gap:7px;color:var(--muted)}
+#pinLegend i{width:8px;height:8px;border:1px solid #65576a;transform:rotate(45deg);background:#fff}
+#pair{min-height:3.3em;white-space:pre-line}
+.clips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.clips label{position:relative;border:1px solid var(--line);border-radius:9px;justify-content:center;gap:5px;padding:7px 0;color:var(--muted)}
+.clips label:has(:checked){border-color:#efcdda;background:#fcf0f3;color:var(--ink)}
+.clips label:has(input:enabled):hover{border-color:#cf8a9e}
+.clips label:has(:focus-visible){outline:3px solid #df7fa1;outline-offset:3px}
+.clips input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.clips input:not(:checked)+svg{opacity:.33}
+.clips svg{width:20px;height:20px}
+#neighbours{font-size:13px}
+#neighbours summary{font-weight:550;color:var(--muted);cursor:pointer}
+#neighbours summary:hover{color:var(--rose)}
+#neighbours[open]>*+*{margin-top:var(--step)}
+.demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.demos button{font-size:13px;padding:8px 4px;gap:5px;color:var(--rose);border-color:#f0d1da;background:#fcf0f3}
+.demos button:hover,.demos button.running{background:#f8dfe7;border-color:#e59ab0}
+.demos button.running{box-shadow:inset 0 0 0 1px #e59ab0}
+.demos svg{width:17px;height:17px}
+.explain{font-size:12px;line-height:1.65;color:var(--muted)}
+#linkKnobs{margin-bottom:0}
+.linkState,.linkState p,.linkState p span{display:flex;align-items:center;gap:6px}
+.linkState{font-size:12px;justify-content:space-between;flex-wrap:wrap}
+.linkState label{font-size:13px;white-space:nowrap}
+.linkState label:has(input:disabled){opacity:.5;cursor:default}
+.linkState p{color:var(--muted);gap:12px}
+.linkState p span{gap:4px;white-space:nowrap}
+.linkState p span::before{content:"";background:#8397b4;width:7px;height:7px;border-radius:50%}
+.linkState p span+span::before{background:#de714b}
+.linkState b{min-width:2ch;color:var(--ink);font:600 13px var(--mono)}
+.sliders{display:grid;gap:var(--step);margin:calc(var(--step) + 3px) 0}
+#physics{min-height:calc(194px + 4 * var(--step));align-content:space-between}
+.knob .head{font-size:13px;margin-bottom:2px}
+.knob output{font-weight:560;color:var(--rose);font-size:13px}
+input[type=range]{display:block;appearance:none;background:transparent;width:100%;height:18px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:5px;background:linear-gradient(90deg,var(--rose) 0 var(--p),var(--wash) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border:3px solid var(--rose);border-radius:50%;background:white;box-shadow:0 1px 4px #60173726}
+input[type=range]::-moz-range-track{height:4px;background:var(--wash);border-radius:5px}
+input[type=range]::-moz-range-thumb{width:9px;height:9px;border:3px solid var(--rose);border-radius:50%;background:#fff}
+input[type=range]::-moz-range-progress{height:4px;background:var(--rose)}
+#k-light::-webkit-slider-runnable-track{background:linear-gradient(90deg,#e28b77,#f8d3bb,#e28b77)}
+.layers{border-top:1px solid var(--line);padding:var(--step) 0 calc(var(--step) + 3px)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px;font-size:13px}
+.measure{padding:12px 14px;background:#faf7f8;border-radius:11px}
+.meter{display:flex;gap:7px;align-items:center;margin-top:7px;font-size:12px;--tone:#ba5274}
+.meter:nth-child(3){--tone:#728c98}
+.meter:nth-child(4){--tone:#796894}
+.meter i{width:6px;height:6px;border-radius:50%;background:var(--tone)}
+.meter div{flex:1;height:4px;border-radius:4px;overflow:hidden;background:#eae2e8}
+.meter em{display:block;height:100%;background:var(--tone)}
+.meter b{width:42px;text-align:right;color:#4c4456;font:12px var(--mono)}
+footer{margin-top:var(--step);color:#817384;font-size:12px;flex-wrap:wrap;gap:6px}
+body.clean{overflow:hidden;background:#161220}
+.clean header,.clean aside,.clean .viewbar,.clean .playline,.clean .events,.clean footer{display:none}
+.clean main{padding:0;margin:0;width:auto}
+.clean .layout{display:grid;place-items:center;position:fixed;inset:0;grid-template-columns:1fr}
+.clean section{width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh)}
+.clean .stage{border-radius:0}
+.clean #newLabel{right:70px}
+.clean #exit{display:flex;top:12px;right:12px;padding:9px;pointer-events:auto;transition:opacity .25s}
+.clean.quiet #exit:not(:focus-visible):not(:hover){opacity:0}
+.clean.quiet canvas{cursor:none}
+@media(min-width:1001px) and (max-width:1150px){
+  .segments button,#shots button{padding-inline:9px}
+  #hint{display:none}
+}
+@media(min-width:1001px) and (max-height:870px){
+  :root{--step:10px}
+  main{width:min(96vw,calc(177.78vh - 344px + var(--panel) + var(--gutter)));padding-top:12px}
+  header{margin-bottom:11px}
+  .brand svg{width:40px;height:40px}
+  h1{font-size:21px}
+  aside{padding:15px 19px}
+  .checks{gap:8px;margin-top:8px}
+  .measure{padding:10px 12px}
+  .meter{margin-top:5px}
+  .segments button,#shots button{padding:5px 12px}
+  .events button{padding:6px 13px}
+  #play{width:34px;height:34px}
+}
+@media(min-width:1001px) and (max-height:690px){
+  main{width:min(96vw,max(960px,calc(177.78vh - 326px + var(--panel) + var(--gutter))))}
+  :root{--step:8px}
+  aside{padding:12px 16px}
+  .measure{padding:6px 10px}
+  .meter{margin-top:2px}
+  .layers{padding:6px 0 9px}
+  .checks{gap:6px}
+}
+@media(max-width:1000px){
+  :root{--step:12px}
+  main{width:94vw;padding-top:14px}
+  header{margin-bottom:16px}
+  .layout{grid-template-columns:1fr}
+  aside{padding:16px 22px}
+  .sliders{grid-template-columns:1fr 1fr;gap:12px 28px}
+  #physics{min-height:0}
+  #links{grid-template-columns:1fr 1fr;align-items:center;column-gap:28px}
+  #neighbours{grid-column:1/-1}
+  .checks{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:740px){
+  #links{grid-template-columns:1fr}
+  .brand{gap:8px}
+  .brand svg{width:36px;height:36px}
+  h1{font-size:19px}
+  small{font-size:10px}
+  .tools{gap:5px}
+  .tools button,.events button{padding:8px 10px;font-size:12px;border-radius:8px;gap:4px}
+  .tools button span,#clock,#hint{display:none}
+  .segments button,#shots button{padding:6px 8px;font-size:12px}
+  .playline,.events{gap:7px}
+  #play{width:34px;height:34px}
+  #slowLabel{font-size:12px}
+  .measure{margin-top:10px}
+}
+@media(max-width:520px){
+  :root{--radius:11px;--step:9px}
+  main{width:95vw;padding-top:10px}
+  header{margin-bottom:12px}
+  h1{font-size:17px}
+  .brand svg{width:31px;height:31px}
+  .tools button{padding:7px}
+  .tools svg,.events svg{width:16px;height:16px}
+  .viewbar{display:grid;gap:4px}
+  .viewbar>div,.playline .segments{width:100%}
+  #shots button,.segments button{flex:1;padding:6px 2px;gap:4px}
+  #shots button{padding:4px}
+  #tabs button{font-size:12px}
+  #comparison span{top:7px;padding:4px 7px;font-size:10px}
+  #oldLabel{left:7px}
+  #newLabel{right:7px}
+  #cut svg{width:26px;height:26px}
+  #note{font-size:11px;padding:5px 10px;bottom:10px}
+  .playline .segments{flex:1}
+  #slowLabel{position:absolute;right:0;bottom:8px;font-size:11px;gap:4px}
+  section{position:relative}
+  .events{gap:4px}
+  .events button{padding:7px}
+  #gust svg{display:none}
+  aside{padding:14px}
+  .sliders{gap:10px 20px}
+  .knob .head,.knob output,.checks{font-size:12px}
+  .checks{grid-template-columns:1fr 1fr}
+  .layers{padding-bottom:0}
+  footer{font-size:11px}
+}
+@media(max-width:425px){
+  #meetDemo svg{display:none}
+  .events button{padding:7px 5px}
+}
+@media(max-width:365px){
+  #slowLabel{position:static;font-size:0}
+  #slowLabel::after{content:"慢放";font-size:11px}
+  #play{width:30px;height:30px}
+  .playline{gap:4px}
+  .playline .segments button{font-size:11px;padding-inline:0}
+  .events{display:grid;grid-template-columns:repeat(4,auto)}
+}
+@media(max-width:350px){
+  .brand svg,#gust svg,#looks svg{display:none}
+  .demos button,.linkState label{font-size:12px}
+  .linkState p{gap:6px}
+  .events button{padding:6px 7px}
+}
+</style>
+<style id="march-screen">
+html, body, main, .layout, section, #stage {
+  width:100%; height:100%; margin:0; padding:0; overflow:hidden; display:block;
+  background:#000; box-shadow:none; border-radius:0; cursor:none;
+}
+main > :not(.layout), .layout > :not(section), section > :not(#stage), #stage > :not(#frame) {
+  display:none !important;
+}
+#stage {display:grid; place-items:center}
+#frame {width:min(100vw, 177.777778vh); height:auto; aspect-ratio:16/9; pointer-events:none; cursor:none}
+</style>
+</head>
+<body inert data-march-screen>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="14" fill="#282337" stroke="none"/>
+      <path fill="#ff9fa5" stroke="none" d="M5 32C17 31 15 9 35 10C22 14 23 38 5 32Z"/>
+      <path fill="#ffccd0" stroke="none" d="M12 36C25 32 24 11 39 11C30 14 33 38 12 36Z"/>
+      <path d="M29 37Q35 35 37 24" stroke="#ff9fa5" stroke-width="1.4"/>
+      <path d="M14 10Q14 15 19 15Q14 15 14 20Q14 15 9 15Q14 15 14 10Z" fill="#ffeece" stroke="none"/>
+    </svg>
+    <div><small>MARCH <i>/</i> 07</small><h1>三月<span>·</span>相遇与滑动</h1></div>
+  </div>
+  <div class="tools">
+    <button id="reset" title="恢复默认参数和镜头" aria-label="恢复初始"><svg viewBox="0 0 24 24"><path d="M4 11a8.1 8.1 0 1 1 2 6.4M4 5v6h6"/></svg><span>重置</span></button>
+    <button id="focus" title="隐藏控制面板 (F)" aria-label="纯画面"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg><span>纯画面</span></button>
+    <button id="save" class="ink" title="保存 4K PNG，按住 Shift 导出 1080p"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出 4K</button>
+  </div>
+</header>
+<div class="layout">
+<section aria-label="交互画面">
+  <div class="viewbar">
+    <div class="segments" id="looks" role="group" aria-label="运动方式">
+      <button data-look="old" title="06 · 初始邻束相互牵动">06 联动</button>
+      <button data-look="new" aria-pressed="true" title="07 · 支持新接触与独立发夹">07 相遇</button>
+      <button data-look="split" title="左右拖动分隔线 (C)"><svg viewBox="0 0 24 24"><path d="M9 5H3v14h6m6 0h6V5h-6M12 3v18"/></svg>同帧对照</button>
+    </div>
+    <div id="shots" role="group" aria-label="镜头">
+      <button data-shot="portrait" aria-pressed="true" title="人像 (1)">人像</button>
+      <button data-shot="bangs" title="刘海 (2)">刘海</button>
+      <button data-shot="left" title="左侧发束 (3)">侧发</button>
+      <button data-shot="tips" title="肩前发梢 (4)">发梢</button>
+      <button data-shot="meet" title="相遇特写 (5)">相遇</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas width="1280" height="720" id="frame" aria-label="发束模拟，可拖动发梢后松手"></canvas>
+    <div id="comparison" hidden>
+      <span id="oldLabel">06　发束联动</span><span id="newLabel">07　相遇与滑动</span>
+      <div role="slider" id="cut" tabindex="0" aria-label="对照分隔线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" title="左右拖动，双击居中">
+        <svg viewBox="0 0 32 32"><path d="m12 12-4 4 4 4m8-8 4 4-4 4"/></svg>
+      </div>
+    </div>
+    <div id="note" role="status"></div>
+    <button id="exit" title="退出纯画面 (Esc)" aria-label="退出纯画面"><svg viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg></button>
+  </div>
+  <div class="playline">
+    <button class="ink" id="play" aria-label="暂停" title="暂停"><svg viewBox="0 0 24 24"><path id="playicon" d="M8 5V19M16 5V19"/></svg></button>
+    <div id="clock"><b id="seconds">0.0</b> s</div>
+    <div class="segments" id="modebar" role="group" aria-label="播放动作">
+      <button data-mode="film" aria-pressed="true">海边短片</button><button data-mode="breeze">自然风</button><button data-mode="shake">轻晃头部</button><button data-mode="manual">恒定风</button>
+    </div>
+    <label id="slowLabel"><input type="checkbox" id="slow">慢放 ×0.25</label>
+  </div>
+  <div class="events">
+    <button id="meetDemo" title="静风下重新拨动一束头发，保留发夹与接触设置 (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4L20 12L6 20Z" fill="currentColor"/></svg>发束相遇</button>
+    <button id="gust"><svg viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3m-5 7h15a3 3 0 1 0-3-3M2 16h10a3 3 0 1 1-3 3"/></svg>吹一阵风</button>
+    <button id="tilt">侧头回正</button>
+    <button id="stop">停风</button>
+    <p id="hint">拖动发梢，松手看回弹</p>
+  </div>
+</section>
+<aside>
+  <div class="head"><h2>发束调节</h2><span id="live">模拟中</span></div>
+  <div class="segments" id="tabs" role="group" aria-label="参数组">
+    <button data-tab="links" aria-controls="links" aria-pressed="true">相遇与发夹</button>
+    <button data-tab="material" aria-controls="material">造型与光泽</button>
+    <button data-tab="physics" aria-controls="physics">风与弹性</button>
+  </div>
+  <div id="links">
+    <div class="encounters">
+      <div class="head">
+        <label><input type="checkbox" id="meet" checked>动态接触</label>
+        <label><input type="checkbox" id="contacts">显示接点</label>
+      </div>
+      <div class="linkState" id="newState">
+        <p title="当前发生新接触的发束对数"><span>接触 <b id="touching">0</b></span><span>聚拢 <b id="gathered">0</b></span></p>
+        <span id="pinLegend" hidden><i aria-hidden="true"></i>夹点</span>
+      </div>
+      <p class="explain" id="pair">点击「发束相遇」，看两束头发如何靠拢、滑动、分开。</p>
+    </div>
+    <div class="pins">
+      <div class="head"><h3>发夹</h3><span id="clipHint">点击摘下或夹上</span></div>
+      <div class="clips" role="group" aria-label="独立发夹">
+        <label title="左上方的黑色交叉发夹">
+          <input type="checkbox" id="cross" checked>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M4 18L20 6" stroke-width="5.4"/><path d="M5 5L19 19M4 18L20 6" stroke="#ffe6eb" stroke-width="1.3" stroke-dasharray="1 4"/></svg>
+          黑叉
+        </label>
+        <label title="右侧白色心形发夹">
+          <input type="checkbox" id="heart" checked>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C8 17 2 13 2 8A5.4 5.4 0 0 1 12 5.8A5.4 5.4 0 0 1 22 8C22 13 16 17 12 21Z" fill="#fff"/></svg>
+          白心
+        </label>
+        <label title="画面左侧脸颊旁的折线发夹">
+          <input type="checkbox" id="pin" checked>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6L5 10L17 3M20 9L8 16L13 21L18 18" stroke-width="3.3"/><path d="M2 6L5 10L17 3M20 9L8 16L13 21L18 18" stroke="#ffe6eb" stroke-width=".95" stroke-dasharray="1 3"/></svg>
+          折线
+        </label>
+      </div>
+    </div>
+    <details id="neighbours">
+      <summary>原有邻束与拨发演示</summary>
+      <div class="demos">
+        <button id="bangsDemo" title="切换至刘海镜头，拨开后松手">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C13 5 15 19 4 18M5 13l-2 5 5 2M21 7Q21 17 14 20"/></svg>拨开刘海
+        </button>
+        <button id="leftDemo" title="切换至发梢镜头，提起后松手">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4C6 13 20 22 19 5M15 9l4-5 4 5M4 8Q2 17 12 21"/></svg>提起长鬓
+        </button>
+      </div>
+      <div class="sliders" id="linkKnobs"></div>
+      <div class="linkState">
+        <span id="modelLabel">07 邻束</span>
+        <p title="初始相邻的发束对数"><span>连接 <b id="joined">0</b></span><span>松开 <b id="loose">0</b></span></p>
+      </div>
+    </details>
+  </div>
+  <div id="material" class="sliders" hidden></div>
+  <div id="physics" class="sliders" hidden></div>
+  <div class="layers">
+    <div class="head"><h3>画面图层</h3></div>
+    <div class="checks">
+      <label><input type="checkbox" id="guide">显示骨架</label>
+      <label><input type="checkbox" id="fixed">固定发束</label>
+      <label><input type="checkbox" id="only">只看头发</label>
+      <label><input type="checkbox" id="hat" checked>贝雷帽</label>
+      <label><input type="checkbox" id="sky" checked>海边背景</label>
+      <label><input type="checkbox" id="petals" checked>花瓣</label>
+    </div>
+  </div>
+  <div class="measure">
+    <div class="head"><h3 id="meterTitle">发梢偏移</h3><span>占各束全长</span></div>
+    <div class="meter"><i></i>刘海<div><em id="m0"></em></div><b id="b0"></b></div>
+    <div class="meter"><i></i>呆毛<div><em id="m1"></em></div><b id="b1"></b></div>
+    <div class="meter"><i></i>长鬓<div><em id="m2"></em></div><b id="b2"></b></div>
+  </div>
+</aside>
+</div>
+<footer><span id="stats"></span><span>空格 暂停　·　M 发束相遇　·　1–5 镜头　·　C 对照　·　F 纯画面　·　双击滑杆还原</span></footer>
+</main>
+<script>
+// 海边的春天。背景只在初始化时画一次，云、山脊、浪花与花枝共用可复现的随机序列。
+const SpringSky=(()=>{
+ function paint(ctx){
+  ctx.save();
+  let state=140315, rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+  const pi=Math.PI, mix=(a,b,t)=>a+(b-a)*t, clamp=t=>Math.max(0,Math.min(1,t));
+  function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+  function poly(points,color,alpha=1){
+    ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0],points[1]);
+    for(let k=2;k<points.length;k+=2)ctx.lineTo(points[k],points[k+1]);
+    ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  }
+  function disk(x,y,rx,ry,c,a=1,r=0){
+    ctx.fillStyle=c;ctx.globalAlpha=a;ctx.beginPath();ctx.ellipse(x,y,rx,ry,r,0,2*pi);ctx.fill();ctx.globalAlpha=1
+  }
+  function grad(y0,y1,...stops){let g=ctx.createLinearGradient(0,y0,0,y1);stops.forEach(([t,c])=>g.addColorStop(t,c));return g}
+  function glow(x,y,rx,ry,color,a=1){
+    ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+    let g=ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,color);g.addColorStop(.45,color+'92');g.addColorStop(1,color+'00');
+    ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+  }
+  const table=Float32Array.from({length:65536},()=>rand()*2-1);
+  function n(x,y){
+    let i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,q=(j*256+i)&65535;
+    a=a*a*(3-2*a);b=b*b*(3-2*b);
+    return mix(mix(table[q],table[(q+1)&65535],a),mix(table[(q+256)&65535],table[(q+257)&65535],a),b)
+  }
+  const sea=759;
+  ctx.fillStyle=grad(0,sea,[0,'#629adc'],[.3,'#85c4f2'],[.6,'#bde9ff'],[.81,'#e2f3fc'],[1,'#ffeddf']);
+  ctx.fillRect(0,0,1920,1080);
+  glow(350,370,1050,890,'#fff5f6',.59);
+  glow(164,410,700,680,'#ffe4cf',.7);
+  glow(296,454,380,389,'#fff8de',.81);
+  // 卷云从地平线上方逐渐散开。
+  for(let i=0;i<62;i++){
+    let x=rand()*2380-200,y=10+rand()*458,w=70+rand()*430,h=rand()*16+1;
+    const k=(x-800)*-.00014;
+    let p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x+w*.32,y+k*w*.36+h*1.9,x+w,y+k*w);
+    p.quadraticCurveTo(x+w*.62,y+k*w*.7-h,x,y);
+    ctx.fillStyle='#fffdf9';ctx.globalAlpha=.014+rand()*.075;ctx.fill(p)
+  }
+  ctx.globalAlpha=1;
+  // 多个积云的截面以有向距离混合。沿着太阳的入射方向采样，留下透光云缘。
+  let cl=canvas(1280,510),cloud=cl.getContext('2d'),map=cloud.createImageData(1280,510),data=map.data;
+  const field=new Float32Array(1280*510);field.fill(-120);
+  function puff(cx,cy,rx,ry){
+    const l=Math.max(0,Math.floor((cx-rx-100)/1.5)),r=Math.min(1280,(cx+rx+100)/1.5);
+    const t=Math.max(0,Math.floor((cy-ry-70)/1.5)),b=Math.min(510,(cy+ry+70)/1.5);
+    for(let j=t;j<b;j++){
+      let f=(j*1.5-cy)/ry;
+      for(let i=l;i<r;i++){
+        const x=(i*1.5-cx)/rx,a=(1-Math.sqrt(x*x+f*f))*ry,k=j*1280+i;
+        let d=Math.max(0,11-Math.abs(field[k]-a));
+        field[k]=Math.max(a,field[k])+d*d/44;
+      }
+    }
+  }
+  const masses=[
+   [-60,345,136,136],[36,424,105,78],[10,552,140,96],[166,526,134,86],[222,490,62,51],[364,567,81,50],[370,638,220,66],
+   [555,652,306,103],[807,675,250,82],[1025,625,281,69],[1297,610,288,78],
+   [1496,595,188,112],[1543,499,100,80],[1645,539,123,177],[1685,368,89,94],
+   [1740,343,68,64],[1788,457,127,68],[1870,451,134,176],[1984,342,115,128],[1797,577,284,146]];
+  masses.push([340,284,56,20],[391,300,77,13],[1537,243,54,11],[1468,258,72,9],[1615,131,102,15],[1593,126,45,10],[1813,290,47,22]);
+  for(const [x,y,w,h] of masses){
+    puff(x,y,w,h);
+    for(let i=0;i<7;i++){
+      let a=pi*(1+rand()),s=.06+rand()*.34;
+      puff(x+w*(1-s*.27)*Math.cos(a),y+h*(1-s*.34)*Math.sin(a),s*h*(1+rand()*.6),s*h)
+    }
+  }
+  for(let j=0;j<510;j++)for(let i=0;i<1280;i++){
+    let x=i*1.5,y=j*1.5,k=j*1280+i;
+    let u=x+n(x/94,y/116)*19,v=y+n(x/57,y/77)*8;
+    const a=n(u/91,v/66),b=n(u/43,v/29),c=n(u/19,v/17),d=n(u/9,v/8);
+    field[k]+=a*20+b*12+c*6+d*3+n(x/4,y/4)*1.7;
+    let dust=n(x/123+y/67,y/19)+n(x/53,y/11)*.48+n(x/264,y/46)*.65;
+    if(y>580)field[k]=Math.max(field[k],y-695+n(x/165,y/80)*19+10*b+4*d);
+    if(field[k]<-2){
+      let w=clamp((dust-1.05)*1.2)*clamp((y-20)/250);
+      if(w>0){let p=k*4;data[p]=255;data[p+1]=254;data[p+2]=250;data[p+3]=w*139}
+    }
+  }
+  for(let j=1;j<510;j++)for(let i=0;i<1280;i++){
+    let k=j*1280+i,v=field[k];if(v<-2)continue;
+    let x=i*1.5,y=j*1.5,p=k*4;
+    const out=field[k-1280*12-(Math.floor(i*.018-4))]||0,far=field[k-1280*36-(Math.floor(i*.054-12))]||0;
+    let r=n(x/143,y/77),s=n((x+50*r)/54,y/37),t=n(x/27,y/17);
+    let shade=clamp((far+18)/75)*.44+clamp((out+14)/39)*.21+clamp(.22+.4*r-.24*s+.1*t)*.38;
+    shade*=.7+.3*clamp(v/6);
+    let sun=clamp(1-Math.abs(x-204)/1040),haze=clamp((y-520)/250);
+    shade*=1-sun*.46;
+    let f=clamp((shade-.44)*8);
+    data[p]=255-shade*(59+16*f)*(1-haze*.51);
+    data[p+1]=253-shade*(33+10*f)-sun*7-haze*4;
+    data[p+2]=242+shade*9-sun*15-haze*4;
+    data[p+3]=clamp((v+2)*.4)*251*(.34+.66*clamp((y-150)/180));
+  }
+  cloud.putImageData(map,0,0);ctx.drawImage(cl,0,0,1920,765);
+  // 高空风将薄云拉成长线。
+  ctx.save();
+  let trace=ctx.createLinearGradient(42,286,610,0);
+  trace.addColorStop(0,'#fffffa11');trace.addColorStop(.54,'#ffffffa6');trace.addColorStop(1,'#ffffff34');
+  poly([38,295,337,140,615,-2,632,-2,339,143],trace,.63);
+  poly([136,252,638,-4,640,-4],trace,.73);
+  for(let [x,y,w] of [[1675,147,198],[1479,260,116],[1563,253,82],[1644,164,86],[1472,288,172]]){
+    ctx.fillStyle='#fafdff';ctx.globalAlpha=.21;
+    ctx.beginPath();ctx.moveTo(x-w,y+4);ctx.quadraticCurveTo(x-w*.17,y-8,x+w,y-13);
+    ctx.quadraticCurveTo(x+w*.35,y+4,x-w,y+4);ctx.fill()
+  }
+  ctx.restore();
+  glow(303,437,544,490,'#fffad6',.35);
+  glow(251,653,905,117,'#ffe0d5',.58);
+  // 山峦由不同尺度的脊线叠成，沿远近改变空气色。
+  function range(path,amp,a,b,dist){
+    let g=grad(615,sea,[0,a],[1,b]),p=[],j=1;
+    for(let x=0;x<=1920;x++){
+      while(j<path.length-1&&x>path[j][0])j++;
+      const pt=path[j-1],qt=path[j],u=(x-pt[0])/(qt[0]-pt[0]);
+      const y=mix(pt[1],qt[1],u)+amp*(n(x/38,dist)*.8+n(x/12,dist+4)*.36+n(x/5,dist+7)*.23+n(x/2,dist+2)*.16);
+      p.push(x,y);
+    }
+    p.push(1920,780,0,780);poly(p,g);
+  }
+  range([[0,672],[60,681],[155,674],[231,705],[350,702],[433,685],[642,750],[1040,754],[1370,703],[1488,713],[1570,670],[1648,665],[1710,639],[1800,671],[1920,613]],9,'#b7bce1','#e3d3e4',3);
+  range([[0,686],[99,715],[206,726],[327,746],[500,727],[785,764],[1234,726],[1361,744],[1572,716],[1680,689],[1762,701],[1828,661],[1920,670]],8,'#8eaed7','#bbc7df',11);
+  range([[0,702],[101,739],[152,742],[236,763],[1398,765],[1592,748],[1711,717],[1770,717],[1840,697],[1920,693]],6,'#658ac0','#91b2d8',17);
+  for(let i=0;i<186;i++){
+   let x=1570+350*rand(),y=751-(x-1580)*.078*rand()+rand()*4;
+   ctx.fillStyle=['#f9e9d9','#dbdeed','#a3bbdf','#799dca'][i%4];
+   ctx.fillRect(x,y,1.2+rand()*7,rand()*6+1)
+  }
+  glow(412,733,714,212,'#ffe5cd',.52);
+  ctx.fillStyle=grad(sea,1080,[0,'#8cc8e4'],[.12,'#69badd'],[.41,'#69c6de'],[.67,'#64bbd7'],[1,'#4588be']);
+  ctx.fillRect(0,sea,1920,1080-sea);
+  glow(303,774,500,600,'#fff2dc',.76);
+  glow(290,766,330,238,'#fff5cc',.88);
+  glow(1380,791,800,70,'#fffae6',.25);
+  glow(1055,759,1800,4,'#fff8e1',.77);
+  for(let i=0;i<6600;i++){
+    let u=rand()**1.3,y=sea+u*330,x=rand()*1980-30,w=(3+rand()**2*125)*(.32+u*.92),t=(.6+rand()*3.8)*(.3+u*.84);
+    let h=n(x/71,y/15),l=clamp(1-Math.abs(x-293)/490);
+    if(i%2===0&&h<-.1)continue;
+    poly([x-w*.56,y,x-w*.12,y-.2*t,x+.59*w,y-.36*t,x+.22*w,y+.38*t,x-.15*w,y+.57*t],i%4===1?'#357bbb':i%3===0?'#dff9fd':i%2?'#60dedd':'#fffff6',(.07+rand()*.37)*(1-l*.55))
+  }
+  // 碎金
+  for(let i=0;i<1144;i++){
+    let u=rand(),x=295+(rand()+rand()+rand()-1.5)*(147+314*u),y=sea+u*326;
+    if(i%6===0)x=rand()*1920;
+    const w=rand()**3*(7+30*u)+1;
+    disk(x,y,w,(rand()*1.3+.44)*(.7+u*.52),'#fffdf2',rand()*.75+.24);
+    if(i%8===0){
+     glow(x,y,19,12,'#ffedc0',.67);
+     disk(x,y,rand()*3+2,rand()*3+1,'#fffffa',.86);
+    }
+  }
+  for(let i=0;i<22;i++){
+   let x=i%4?125+rand()*322:1480+rand()*445,y=sea+20+rand()*300,w=4+rand()*9;
+   glow(x,y,w*2.1,w*2.1,'#fffedd',.76);
+   poly([x-w*1.3,y,x-1,y-1,x,y-w*1.2,x+1,y-1,x+w*1.3,y,x+1,y+1,x,y+w*1.2,x-1,y+1],'#fffef9',.87)
+  }
+    // 边缘的樱花在焦平面前方，以半分辨率预合成后虚化。
+  let near=canvas(960,540),b=near.getContext('2d');
+  b.scale(.5,.5);
+  function twig(d,w,c){
+    b.strokeStyle=c;b.lineWidth=w;b.lineCap='round';b.stroke(new Path2D(d))
+  }
+  function spray(cx,cy,rx,ry,count,scale){
+   for(let i=0;i<count;i++){
+    const f=rand()**.62,a=rand()*pi*2,x=cx+Math.cos(a)*rx*f,y=cy+Math.sin(a)*ry*f;
+    b.save();b.translate(x,y);b.rotate(rand()*pi);
+    const r=(10+rand()*18)*scale;
+    b.scale(r,r);
+    b.globalAlpha=.42+rand()*.53;
+    b.fillStyle=['#ed78a4','#fdabbb','#ffcdd4','#ffe1d9','#e598be','#fff0e3','#f6c0db'][Math.floor(rand()*7)];
+    const sx=.62+rand()*.42;b.scale(sx,1);
+    for(let j=0;j<5;j++){
+      b.rotate(1.256637);
+      b.beginPath();b.moveTo(0,.12);b.bezierCurveTo(-.61,-.21,-.7,-1.08,-.14,-1);b.lineTo(0,-.87);b.quadraticCurveTo(.4,-1.24,.5,-.72);b.quadraticCurveTo(.56,-.13,0,.12);b.fill();
+    }
+    b.fillStyle='#de618a';b.beginPath();b.arc(0,0,.24,0,2*pi);b.fill();b.restore();
+   }
+  }
+  twig('M1960 169 Q1832 97 1780 -15',24,'#665875');
+  twig('M1905 91 Q1831 72 1717 56 Q1615 25 1580 -19',8,'#84618a');
+  twig('M1949 112 Q1872 152 1824 219',9,'#966991');
+  twig('M-34 858 Q88 956 215 1037 Q265 1078 391 1086',18,'#846491');
+  twig('M-3 888 Q112 957 195 928',6,'#9b6d92');
+  twig('M-49 1049 Q116 962 89 836',13,'#6e6486');
+  for(const p of [[1628,-6,117,44,48,.8],[1745,46,103,43,48,.79],[1882,36,123,135,140,1.09],[1918,190,75,124,93,1.2],[1808,153,48,39,17,.7],[1822,195,27,53,15,.61],[4,903,94,170,158,1.27],[122,969,101,65,71,.83],[115,1066,183,89,156,1.12],[293,1086,136,50,68,.9]])spray(...p);
+  ctx.save();ctx.globalAlpha=.82;ctx.filter='blur(6px)';ctx.drawImage(near,-8,-5,1936,1090);ctx.restore();
+  for(let i=0;i<52;i++){
+   const u=i%2,r=rand()**2*37+5,x=u?rand()*360:1920-rand()*322,y=u?1080-rand()*235:rand()*209;
+   if((u&&x-1.4*y> -1160)||(!u&&x-1.15*y<1550))continue;
+   disk(x,y,r,r,'#fff8e6',.08+rand()*.28)
+  }
+  glow(60,963,221,235,'#ffb4be',.25);glow(1834,40,244,185,'#ffe3ef',.27);
+
+  ctx.restore()
+ }
+ return {paint}
+})();
+
+</script>
+<script>
+// 三月 · 服饰与手。尺寸沿用 1024 × 1536 角色原画的坐标，随身体绘制。
+// 静态曲线路径可反复使用，颜色和明暗则在当前的 Canvas 变换下生成。
+const Outfit = (() => {
+  'use strict';
+  const outlines = new Map();
+  function shape(d) {
+    if (!outlines.has(d)) outlines.set(d,new Path2D(d));
+    return outlines.get(d);
+  }
+  const ink = '#100b26', wine = '#902041';
+  function pen(ctx) {
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    function color(g,colors) {
+      colors.forEach((c,i)=>Array.isArray(c)?g.addColorStop(c[0],c[1]):g.addColorStop(i/(colors.length-1),c));
+      return g;
+    }
+    const grad=(x,y,x1,y1,...c)=>color(ctx.createLinearGradient(x,y,x1,y1),c);
+    function line(d,c,w=.8,alpha=1) {
+      const a=ctx.globalAlpha;
+      ctx.globalAlpha=a*alpha; ctx.lineWidth=w; ctx.strokeStyle=c; ctx.stroke(shape(d)); ctx.globalAlpha=a;
+    }
+    function paint(d,c,edge,width=1.4,alpha=1) {
+      const a=ctx.globalAlpha;
+      ctx.globalAlpha=a*alpha; ctx.fillStyle=c; ctx.fill(shape(d));
+      if (edge) line(d,edge,width);
+      ctx.globalAlpha=a;
+    }
+    function spot(x,y,r,s,c,alpha=1,rot=0) {
+      ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.scale(r,s);
+      ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.restore();
+    }
+    function halo(x,y,r,s,c,alpha,rot=0) {
+      ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.scale(r,s);
+      const g=ctx.createRadialGradient(0,0,.02,0,0,1);
+      g.addColorStop(0,c);g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
+    function within(d,fn) {ctx.save();ctx.clip(shape(d));fn();ctx.restore()}
+    return {ctx,grad,line,paint,spot,halo,within};
+  }
+
+  // 衣帽内衬和背后滚边。
+  function lining(b) {
+    const {paint:p,line:l,grad:g}=b;
+    p('M348 363 C345 342 368 301 397 296 Q437 285 481 289 Q531 289 581 316 C614 316 655 336 667 359 Q674 393 660 441 L631 532 L383 534Z',
+      g(396,290,627,423,'#2b2b63','#191835','#100f29','#292457'),ink,1.65);
+    p('M371 340 Q373 301 404 297 Q438 290 471 299 Q443 295 418 307 Q382 314 371 340Z','#54498865');
+    p('M378 350 Q402 292 468 301 L561 315 Q637 313 636 405 C589 418 449 384 378 350Z',
+      g(395,291,586,373,'#1f183c','#100e27','#090822','#161436'),ink,1.1);
+    p('M522 302 Q560 302 599 321 C636 341 631 378 619 408 L595 417 C603 364 572 327 522 302Z',
+      g(564,310,615,386,'#281c40','#332661','#131439'),ink,1.35);
+    p('M562 312 C593 319 609 330 619 355 C593 331 586 323 562 312Z','#57509672');
+    p('M548 309 Q581 312 612 365 Q571 321 548 309Z','#0d0c25');
+    l('M586 323 Q620 348 610 394','#463d7d',.74,.65);
+    p('M612 342 Q591 350 605 382 L620 395 C614 370 623 362 612 342Z','#100f32');
+  }
+
+  function skin(b) {
+    const {paint:p,line:l,grad:g,spot:o,halo:h,within}=b;
+    const d='M477 246 L517 246 C516 267 512 300 519 312 Q537 322 554 326 C574 333 588 354 591 396 L594 428 L437 432 L399 330 C418 307 427 304 443 309 L459 313 Q468 314 471 302 C476 290 480 265 477 246Z';
+    p(d,g(491,285,473,412,'#e7828e',[.35,'#ffd5cb'],[.49,'#ffe3d8'],'#ffe4d9','#ffadab'),wine,1.15);
+    within(d,()=>{
+      // 下颌投影贴合领口，两侧锁骨处保留弯折。
+      p('M407 297 L532 270 L556 332 Q540 333 531 339 L514 338 Q506 332 484 328 L478 327 Q469 319 458 318 Q439 314 424 311Z',
+        g(486,265,510,341,'#bb3d63','#e97c86','#f3a79c'));
+      p('M479 259 Q481 276 485 285 L514 311 L493 305 L502 326 Q486 299 479 267Z','#cd50645e');
+      p('M417 308 C437 301 449 314 466 341 Q459 332 452 330 Q463 345 476 363 Q464 356 459 347 L455 350 C453 333 442 315 434 317 C431 318 419 314 417 308Z','#ed79807a');
+      p('M459 311 Q487 320 488 346 L479 331L469 327Z','#bc466671');
+      p('M520 306 Q514 311 521 323 Q515 319 515 308Z','#b5405e');
+      p('M474 318 Q486 328 495 329 Q509 332 515 339 C508 334 502 333 493 331 Q479 330 474 318Z','#b93a57');
+      p('M492 334 C499 333 507 336 511 343 L501 343Z','#fca99b75');
+      p('M525 339 Q529 333 536 332 L549 331 Q530 334 529 339Z','#d85569');
+      p('M534 344 Q541 337 550 336 C544 341 544 340 534 344Z','#f5727471');
+      p('M543 367 C555 344 531 327 533 319 C561 321 580 340 591 367 L590 402 L573 379 Q557 341 547 340Z','#ed7a818c');
+      p('M527 362 C531 364 539 368 544 376 L532 374Z','#f27b7f89');
+      p('M531 363 Q539 367 543 373 L540 373Z','#dc667b73');
+      p('M476 371 Q470 357 462 358 Q483 391 471 402 L467 419 L486 416Z','#d354746b');
+      h(431,333,32,20,'#fff9d8',.8,.44); h(480,345,25,19,'#fffbe7',.56);
+      h(532,344,25,14,'#fffcde',.55,.2); h(472,360,15,22,'#ff7b7f',.39,-.2);
+      o(423.3,315.1,7,1.9,'#fff9e8',.9,.27); o(430,318.5,1.65,1.1,'#fff8eb',1);
+      o(438,323.5,2.75,1.05,'#f1a18b',.64,.6);o(503,338,1.8,.55,'#ffe7dd',.7);
+      l('M473 303 Q480 316 482 320','#d14c66',.79,.58);
+    });
+  }
+
+  // 金属日字扣使用局部坐标，外套背带与颈圈共用形状。
+  function buckle(b,x,y,w,t,angle,bar) {
+    const {ctx,paint:p,line:l,grad:g,spot:o}=b;
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(w/30,t/23);
+    p('M-15 -7 Q-15 -11.5 -11.5 -11.5 H11 Q15 -11.5 15 -7 L15.4 8 Q15.2 12 11 12 H-11 Q-15 12 -15 8Z',
+      g(-9,-12,5,13,'#767196','#322c51','#545078','#1a152e'),ink,1.55);
+    p('M-12.3 -9.2 H12 V9.5 H-12.3Z',g(-10,-10,12,10,'#b4abcb','#454060','#28243f','#403956'));
+    p('M-10 -5.6 Q-10 -6.6 -8.7 -6.6 L9.8 -6.6 L9.8 6.6 H-10 Z','#140f28',ink,.8);
+    if(bar){
+      p('M-8.6 -4.4 H8.7 V4.4 H-8.6Z',g(-3,-5,-2,5,'#fff3fa','#bcaddb','#676094'),'#120d26',.6);
+      p('M-7.9 -4.3 H-1 L-3 .7 H-7.9Z','#fdfcff');p('M1 -4.3 H8.2 V.6H-1Z','#e8defe');
+      l('M-9 1 H8.5','#342954',.65,.74);
+    }else{
+      p('M-8.6 -5 H8.4 V5.1 H-8.6Z','#252141');
+      p('M-12 1 L-3 .7 Q-2 -.5 -3 -1 H-12Z','#e8e0ff');
+    }
+    p('M-14 -8 Q-13.6 -10 -11 -10.4 L2 -10.4 L-12 -9.1 L-13.4 3Z','#d1c9df');
+    l('M14 -7 L14 6 M-11 11 H1','#100b26',.9,.7);
+    o(-11.8,-9.6,1.6,.72,'#fff9ff',.86,.13);
+    ctx.restore();
+  }
+
+  function collar(b) {
+    const {ctx,paint:p,line:l,grad:g,spot:o}=b;
+    p('M471 288 Q497 298 520 298 L520 316 Q498 319 470 304Z','#b948655e');
+    p('M471.6 283 C487 291 504 294 519 293 Q522 302 520.6 313.4 C507 314 486 310.6 470 302.8 Q469.3 293 471.6 283Z',
+      g(469,286,519,307,'#120f28','#211d3a','#252341','#0d0a1d'),ink,1.33);
+    p('M472 284.6 Q488 293 511 294.4 Q488 294.2 472 284.6Z','#544466');
+    p('M512 293 L518 293 Q521 304 518 312 L512 312Z','#151125','#07051b',.95);
+    l('M517 295.2 Q518.4 304 516.1 311','#645c83',.6);
+    for(const [x,y] of [[481,297],[493,300]]){
+      o(x,y,.95,1.18,'#716383');o(x-.2,y+.2,.66,.85,'#1a102d');o(x-.4,y-.3,.29,.37,'#e3cfda');
+    }
+    ctx.save();ctx.translate(508.5,302.7);ctx.rotate(.084);
+    p('M-8.4 -7.7 Q-8.6 -10 -6 -10 H6 Q8.7 -10 8.8 -7 L8.8 7 Q8.1 10.2 5.7 10 H-6 Q-8.4 10 -8.4 7Z',
+      g(-10,-11,8,10,'#d9d4f2','#8179a5','#24213e','#4e496b'),'#0c0920',1.4);
+    p('M-5.6 -6.4 H5.2 V6.2 H-5.6Z','#23223f','#0a071f',1.2);
+    p('M-6.6 -9 L4 -9 L-6 -8.2 L-7 1Z','#ebe9ff');
+    l('M-6.5 -.8 H-2.4','#0b081e',2.1);l('M-6.5 -1.2 H-2.4','#c7c0de',1.2);
+    o(-2.6,-1.3,.57,.72,'#efedff');
+    ctx.restore();
+  }
+
+  function top(b) {
+    const {ctx,paint:p,line:l,grad:g,spot:o,halo:h}=b;
+    // 运动背心与两枚铆钉。
+    p('M430 309 Q437 306 447 309 C466 314 487 342 500 362 C519 369 546 378 563 365 Q552 335 523 315 L530 315 Q577 338 594 393 Q616 413 616 432 Q614 451 603 465 L603 504 Q541 497 469 508 L448 470 L477 405 Q485 371 467 343 L450 322Z',
+      g(513,328,580,495,'#171126','#27233b','#2b2642','#1d1a31','#2d2644'),ink,1.52);
+    p('M436 308 C465 310 482 337 499 363 L482 375 Q477 334 436 308Z',
+      g(447,315,481,368,'#130e23','#252039','#3a2d4c'));
+    p('M527 317 Q554 333 565 367 L578 365 Q556 331 527 317Z','#16122b');
+    p('M486 371 Q524 399 551 394 L542 397 L592 410 Q559 406 528 394 Q523 391 486 371Z','#130f2569');
+    p('M559 398 L572 378 L585 382 L599 402 C584 391 576 382 574 382Z','#100d2163');
+    p('M496 365 L503 365 L517 374 Q489 373 493 399 L484 405Z','#1e1930');
+    p('M474 394 C485 423 500 439 516 432 C544 424 571 427 595 432 C606 434 611 423 613 417 L615 431 Q609 453 601 465 Q563 458 551 467 L481 481Z',
+      g(477,417,602,462,'#0b091c','#1b1933','#211d3a','#161228'));
+    p('M484 437 Q505 479 580 452 Q541 472 518 473 L508 477 L521 477 L481 488Z','#100d217e');
+    p('M514 456 Q539 464 581 458 L568 463 Q592 462 603 475 Q569 461 522 471 L530 467Z','#433a5673');
+    p('M482 361 Q490 358 495 359 L501 368 L487 373Z','#312a4b','#1b152f',1.2);
+    p('M562 361 L576 360 L581 371 L568 374Z','#272242','#100c26',1);
+    p('M483 362 L487 365 Q492 361 495 364 Q489 363 486 368Z','#866484');
+    o(573.4,366.6,1.5,.98,'#a69cc4',.77,.51);o(574,366.4,.67,.35,'#fcf1ff');
+    o(487,365.8,1.36,1.05,'#e2d6dd',.44,.6);
+    l('M498 363.7 Q515 376 548 384 M523 389 L543 394 M569 461 Q583 462 593 466','#170e27',.8,.41);
+    p('M575 372 Q596 392 605 407 L588 380Z','#0e0b1b',null,0,.75);
+    h(554,411,43,21,'#dba7de',.065);
+    // 胸前两条交叠的绣带。
+    for(const [a,x,y] of [[.789,560,432.3],[Math.PI-.848,560,432.3]]){
+      ctx.save();ctx.translate(x,y);ctx.rotate(a);
+      p('M-30 -2.2 L30 -2.5 Q33 -2 32 1 Q31 3 28 2.5 L-28 2.4 Q-33 2.8 -32 -.3Z',
+        g(-31,0,32,0,'#b03465','#ff8196','#e1d3f1','#f7ecfa','#cc375e','#ff89a1'),'#271630',.83);
+      p('M-27 -2.1 L-8 -2.1 L-11 1.8 L-27 1.9Z','#fff8ff');
+      p('M-8 -2 H8 L7 1.9 H-7Z','#dbd9ea');
+      p('M-31 -2.5 L-26 -2.2 L-27 2 H-31 Q-35 0 -31 -2.5Z','#fff8fa');
+      p('M25.7 -2 H29.9 Q34 0 31.3 2.1 H25Z','#d2c5ed');
+      l('M-23 -1 H-11 M9 -1 H25','#fffbfc',.6,.71);
+      ctx.restore();
+    }
+    p('M557 432 L560 428 L564 432 L560 436Z','#a095c1');
+  }
+
+  function jacket(b) {
+    const {paint:p,line:l,grad:g,spot:o,within}=b;
+    // 外侧袖片、帽边与前门襟。
+    p('M352 472 Q383 416 399 415 L482 452 L485 514 L321 514Z',g(363,484,416,460,'#474581','#222052','#18143a'),ink,1.6);
+    p('M385 364 L433 360 L467 385 Q493 429 489 522 L355 523 Q359 454 385 364Z',
+      g(365,411,475,425,'#13102c','#2b2d6b','#31316e','#242459','#11102c'),ink,1.64);
+    p('M369 446 Q379 384 398 383 Q388 450 387 482 L359 502Z',
+      g(365,485,399,399,'#50509b','#41417f','#2c2b63','#10102f'));
+    p('M375 441 L385 433 L382 436 L384 445 C373 452 364 470 360 491 Q364 452 375 441Z','#7476c095');
+    p('M377 444 L383 437 L379 446 L373 449Z','#aca5ec59');
+    p('M390 467 Q395 406 402 390 C397 409 403 431 410 444 L417 486 Q402 465 390 467Z','#30316f');
+    p('M402 402 C412 416 425 451 429 467 L432 484 L439 498 L430 449 L439 479 L444 444 L435 418Z','#343470');
+    p('M406 418 Q413 456 431 502 L407 454 L414 454Z','#110d3388');
+    p('M369 438 Q370 381 403 374 L451 387 L468 422 C447 417 448 438 443 444 Q419 401 396 408 L389 412 Q380 419 369 438Z','#15133d96');
+    p('M386 479 Q425 479 441 528 L362 537 L356 503Z','#312f62');
+    l('M360 498 Q387 459 415 502 M389 480 Q391 429 402 395 M429 480 Q415 455 416 441','#110d2b',1,.88);
+    l('M361 489 L367 461 L375 435 M384 412 Q394 402 396 405 M398 482 Q412 493 417 505','#706cb5',.75,.56);
+    p('M588 330 C600 317 622 316 641 327 Q676 351 685 366 C691 378 679 395 679 422 Q653 438 661 523 L603 523 L605 466 Q624 435 606 408 L590 387 Q585 366 588 330Z',
+      g(586,343,680,433,'#191637','#232154','#302f66','#292762','#161338'),ink,1.6);
+    p('M583 327 Q605 329 621 373 Q631 362 642 328 L624 317Z','#161335','#130d2c',1.25);
+    p('M601 406 Q612 393 605 372 Q613 385 610 397 L627 384 Q607 411 617 444 L609 470 L603 504 Q618 442 601 406Z','#100e32');
+    p('M646 336 L666 359 L662 368 L679 365 L684 385 Q651 377 646 336Z','#403c7782');
+    p('M632 368 C643 384 636 451 629 467 Q649 476 655 452 C677 402 675 379 654 365Z','#19163a');
+    l('M618 446 Q618 478 622 503 M679 362 L674 386','#484783',1);
+    p('M615 440 Q613 482 625 511 Q610 491 615 440Z','#8a8ad2');
+    p('M621 402 L631 394 L644 503 L632 507Z',
+      g(621,405,641,500,'#8d1b45','#c22a5c','#e95170','#b02954'),'#130c24',1.52);
+    p('M622 409 Q629 401 633 404 L633 417 L628 423Z','#dc4b6b');
+    p('M627 451 L639 449 L641 466 L629 460Z','#9c224a');
+    p('M632 495 L645 492 L647 502 L633 503Z','#de5773','#130c26',.99);
+    buckle(b,631,441,20,18,-.093,true);
+
+    // 帽缘背面，左侧上衣背带，帽缘正面。
+    p('M325 397 C328 419 358 442 366 449 Q377 406 386 371 Q333 369 325 397Z',
+      g(332,424,382,377,'#282659','#1e1c4c','#090926'),ink,1.7);
+    p('M335 403 Q359 392 379 390 L371 410 C370 396 342 410 340 418Z','#1e1e4b');
+    p('M376 430 Q382 408 385 377 L378 391Z','#131234');
+    p('M435 404 L453 392 L470 418 L475 454 L477 517 L448 517Z','#150f32');
+    p('M465 421 Q480 441 482 498 C464 459 469 467 460 516 Q455 470 465 421Z','#2e306c');
+    p('M441 395 L456 393 C459 440 459 478 458 511 L440 510 Q442 443 441 395Z',
+      g(445,396,443,510,'#9e1846','#fa666e','#e0516a','#ff7079','#e83c64'),'#120c25',1.55);
+    p('M442 397 L456 397 L457 415 Q449 408 442 408Z','#ae2955');
+    p('M442 451 L457 447 L457 460 Q451 457 442 459Z','#b6355b');
+    p('M441 495 L446 489 L457 493 L458 503 H441Z','#c73558');
+    l('M443 462 L442.7 487 M443.6 409 L443 426','#ffc7bd',.74,.72);
+    p('M440 497 Q440 494 443 495 L458 495 Q460 498 459 504 L441 506Z',
+      g(444,495,446,504,'#ffb49d','#fc5c74','#bd2955'),ink,1.17);
+    buckle(b,450.6,439.2,30,23,.014,true);
+
+    const hood='M349 363 Q337 340 364 313 Q374 302 386 304 C427 317 451 332 469 372 C483 405 492 434 488 508 Q481 442 460 418 L469 408 L445 395 L439 399 C397 378 374 375 344 400 Q333 396 325 398 C325 387 340 369 349 363Z';
+    p(hood,g(340,315,477,438,'#28265a','#3b3975','#33316e','#201d4c','#292864'),ink,1.6);
+    within(hood,()=>{
+      p('M335 350 Q349 366 378 344 L362 335 Q366 310 397 305 Q373 300 352 328Z','#211c4f');
+      p('M347 330 Q350 344 361 349 Q358 334 365 330 L351 333Z','#393a77');
+      p('M381 307 Q434 310 460 354 Q443 340 439 349 L434 360 C423 330 389 328 383 320 Q402 321 381 307Z','#353470');
+      p('M388 304 Q421 323 446 335 Q439 327 425 311Z','#66669d4a');
+      p('M410 344 L418 329 L416 346 L408 352Z','#7977b948');
+      p('M413 341 L418 329 L416 345Z','#ada2ec24');
+      p('M340 362 Q389 326 433 362 L416 346 L424 347 Q472 389 473 420 Q412 355 340 362Z','#12102c51');
+      p('M319 400 Q330 366 366 350 Q424 324 477 404 L455 394 C406 372 357 379 340 402Z',
+        g(327,355,451,393,'#302e68','#343876','#31316d','#32306b'));
+      p('M337 395 Q381 360 440 396 Q382 372 337 395Z','#55519779');
+      p('M425 355 Q464 373 468 396 Q437 368 425 355Z','#352f60');
+      p('M347 397 Q382 378 415 396 L439 401 L446 398 L465 413 Q490 430 487 477 L494 469 L482 489 L429 425Z','#141337');
+      p('M462 411 L468 405 L460 406 L473 416 L484 441 L478 437Z','#231e54');
+      p('M472 364 Q477 404 490 430 L489 420Z','#6665a5');
+      p('M349 363 C376 330 436 336 473 412 C445 361 392 323 349 363Z','#110e31');
+      p('M362 346 Q351 336 363 315 Q357 334 362 346Z','#18163a');
+      p('M330 384 Q352 351 388 347 Q355 353 330 384Z','#8075bd70');
+    });
+    l('M444 395 Q460 403 466 417','#0e0b24',1.5);
+    l('M462 420 C477 443 485 467 486 499','#c8bde7',.6,.91);
+    l('M468 429 L472 437 M479 454 L482 468','#f9dce8',.98,.68);
+    l('M334 394 Q365 368 398 379','#44437c',.72,.82);
+    o(418,387,1.4,.45,'#9484bd',.45,.35);
+  }
+
+  function body(ctx) {
+    ctx.save();
+    const b=pen(ctx);
+    lining(b);skin(b);collar(b);top(b);jacket(b);
+    ctx.restore();
+  }
+
+  function hand(ctx) {
+    ctx.save();
+    const {paint:p,line:l,grad:g,spot:o,halo:h,within}=pen(ctx);
+    // 掌后袖口。
+    p('M625 405 Q624 392 651 380 Q677 369 681 377 L680 394 L637 418Z',
+      g(625,398,679,381,'#100b26','#171538','#282250','#100c2d'),ink,1.52);
+    // 弯拢的四指，拇指位于发束后方。
+    const d='M641 410 L630 359 Q630 354 625 352 Q613 345 610 339 C605 332 602 326 599 323 L591 320 C587 319 588 324 584 323 Q580 320 585 312 C581 310 590 303 594 299 C587 299 586 294 593 292 L604 288 L612 286 Q615 285 617 288 L625 298 Q630 302 635 311 L650 333 Q655 338 656 344 L674 399Z';
+    p(d,g(581,321,658,389,'#ffbeb9','#ffe5dd','#ffe4da','#ffded0','#ffe1d7'),wine,1.27);
+    within(d,()=>{
+      h(607,303,24,28,'#fff9ec',.83,.35);
+      h(621,339,23,25,'#ffaa9f',.28);
+      h(644,357,13,31,'#fffbdf',.45,-.4);
+      p('M583 328 L583 315 L590 311 L600 316 L612 335 L604 329 L592 320 L589 320Z','#ffb4ae');
+      p('M580 314 L589 300 L599 302 Q591 304 586 311Z','#e36b7c8e');
+      p('M580 301 Q586 285 612 285 Q590 293 593 297Z','#fa8f98');
+      p('M585 312 Q589 306 593 307 Q603 311 610 314 L603 314 L591 310 Q587 310 585 314Z','#c64d5d80');
+      p('M582 315 Q588 307 592 308 Q602 312 610 313 C605 314 597 312 592 310 Q588 309 582 315Z','#a52d49');
+      p('M592 299 L599 297 L608 302 L615 306 L606 305Z','#eda19b');
+      p('M591 303 Q594 297 599 298 L607 303 L614 305 Q610 306 598 300 Q595 299 591 303Z','#9b213c');
+      p('M588 303 Q596 290 600 290 Q607 290 617 299 L623 301 Q618 296 613 289 L612 292 Q602 290 599 289 Q594 290 588 295Z','#ee8495a3');
+      p('M590 301 Q596 289 601 290 Q606 291 609 293 L617 299 L625 301 C619 302 615 300 611 297 Q603 291 600 292 Q596 292 590 301Z','#9d2944');
+      p('M622 295 Q629 302 629 308 L623 301 L620 300Z','#fba8a4');
+      p('M611 305 Q616 307 620 314 Q616 306 611 305 M605 313 Q610 318 612 322 Q609 314 605 313Z','#f5989a8a');
+      p('M605 332 Q617 348 629 352 Q635 355 636 361 Q630 352 631 362 L641 390 L655 395 L658 409 L625 406Z',
+        g(615,333,654,392,'#e35f77','#f99396','#ffd5cd'));
+      p('M619 344 Q631 351 634 359 L629 355 L628 359Z','#e87982');
+      p('M635 308 Q635 318 647 329 M647 329 L656 353 L652 338Z','#ef96938a');
+      l('M589 297 Q593 293 596 294 M586 318 Q587 314 591 315 M592 304 Q594 302 599 303','#fcffff',.88,.78);
+      o(598,294.7,2.5,.67,'#fffcee',.82,-.3);o(612.6,289,2.7,.89,'#fff8f3',.92,-.1);
+      o(647,341,1.9,.66,'#fffcef',.76,1);
+    });
+    // 蓝紫色大袖，织纹顺袖口倾斜。
+    const sleeve='M643 424 Q678 396 695 410 Q717 413 719 451 C724 467 751 474 744 496 L719 524 L654 522 C638 490 630 469 643 424Z';
+    p(sleeve,g(651,403,722,487,'#141036','#343270','#414286','#282860','#141338'),ink,1.68);
+    within(sleeve,()=>{
+      p('M645 401 L705 404 C691 409 699 424 682 432 L677 448 Q687 440 693 432 L687 453 L712 439 L714 470 L696 485 L699 499 Q673 485 660 467 L674 448 L656 456 L663 444 L632 482Z','#333575');
+      p('M641 464 Q649 440 678 438 L659 446 Q646 459 641 464Z','#232052');
+      p('M650 411 L692 414 L680 431 L664 441 Q643 449 640 466Z','#1e1a448c');
+      p('M683 451 Q694 432 695 417 L699 429 Q695 446 683 451Z','#19183e8f');
+      p('M644 479 Q677 494 689 522 H639Z','#19163a');
+      p('M711 452 L725 469 L731 478 L725 473Z','#8180c473');
+      p('M701 477 L706 468 L716 474 L720 462 L727 467 L725 479 L734 485 L730 494 L721 488 L716 503 L708 497 L712 484Z',
+        g(705,469,729,498,'#f76f77','#fa6576','#e45076','#b12a58'),'#943458',.72);
+      p('M706 468 L713 473 L710 481 L701 477Z','#fd8c84');
+      l('M718 473 L721 464 L725 468 M727 481 L732 485','#ff8591',.8,.73);
+    });
+    const cuff='M625 401 Q643 402 672 379 Q678 373 681 378 L694 410 Q699 417 689 424 Q665 445 643 442 L633 425Z';
+    p(cuff,g(629,409,690,402,'#141333','#20204d','#33356f','#3b3e78','#22204c'),ink,1.7);
+    within(cuff,()=>{
+      p('M626 405 Q660 397 683 380 Q653 404 626 405Z','#8384bd83');
+      p('M637 434 Q660 441 688 421 L681 428 L645 447Z','#16173974');
+      for(let i=0;i<8;i++){
+        const x=626.7+i*7.32,y=399.1-i*i*.52;
+        l('M'+x+' '+y+' q5 23 19 46','#0d0b28',1.1,.47);
+        l('M'+(x+1.8)+' '+(y+2)+' q5 20 18.5 41','#8b8ac9',.62,.32);
+      }
+    });
+    l('M628 401 Q646 402 677 377.4','#0e0c25',1.12);
+    ctx.restore();
+  }
+  return {body,hand};
+})();
+
+</script>
+<script>
+// 饰件沿三月原画坐标绘制。帽子跟随头部，发夹由各自的发束带动。
+const Ornaments=(()=>{
+ const paths=new Map();
+ function path(d){
+   if(!paths.has(d))paths.set(d,new Path2D(d));
+   return paths.get(d);
+ }
+ function ink(c){
+   c.lineJoin='round';c.lineCap='round';
+   function fill(d,paint,line,w=.95){
+     const p=path(d);
+     c.fillStyle=paint;c.fill(p);
+     if(line){c.lineWidth=w;c.strokeStyle=line;c.stroke(p)}
+   }
+   function pen(d,col,w=.45){
+     c.lineWidth=w;c.strokeStyle=col;c.stroke(path(d));
+   }
+   function oval(x,y,u,v,col,r=0){
+     c.fillStyle=col;c.beginPath();c.ellipse(x,y,u,v,r,0,Math.PI*2);c.fill();
+   }
+   function g(x,y,u,v,...cols){
+     const out=c.createLinearGradient(x,y,u,v);
+     cols.forEach((a,i)=>out.addColorStop(i/(cols.length-1),a));return out;
+   }
+   return {fill,pen,g,oval};
+ }
+ function hat(c){
+   c.save();
+   const {fill,pen,g,oval}=ink(c);
+   // 帽檐和压在发束后面的头带。
+   const band='M391 130 Q405 102 441 83 C488 57 545 44 581 64 C611 78 627 102 636 133 C617 111 599 95 578 86 C556 77 526 72 498 84 C477 91 454 110 439 122 L417 143 Q399 144 391 130Z';
+   fill(band,g(466,65,480,119,'#110e24','#292541','#1c192f','#100e29'),'#130824',1.4);
+   fill('M439 121 C479 83 509 71 548 75 C583 77 608 98 627 121 C594 88 566 82 552 81 C507 73 470 101 439 121Z','#210f2b9c');
+   pen('M456 108 C501 71 538 65 577 82 C598 91 615 104 623 114','#544967',.58);
+   pen('M419 140 Q431 118 454 106','#9b819630',.68);
+   fill('M411 103 C400 116 394 138 404 147 Q408 151 413 148 Q410 162 415 175 C408 186 408 196 416 207 Q419 213 425 207 Q437 193 440 168 L448 131 Q431 110 434 93Z',g(396,160,444,155,'#170b21','#28203b','#1a132f','#0e071f'),'#160823',1.1);
+   pen('M417 203 Q411 193 418 180 M409 145 Q402 140 405 133','#a28dc33d',.8);
+   // 软帽体，厚边靠近前额形成受压的折面。
+   const crown='M391 133 C375 122 372 100 391 77 Q395 65 411 54 C422 44 432 39 441 32 C462 11 474 7 492 9 C510 8 532 13 552 24 C581 29 608 39 622 66 C634 71 647 93 646 110 Q647 124 636 133 L624 119 C620 100 600 79 578 70 C550 56 526 61 496 80 C474 93 452 109 439 123 Q430 114 432 101 L438 88 C417 93 411 117 391 133Z';
+   fill(crown,g(410,49,447,129,'#25204e','#312e61','#242052','#181437','#28244f'),'#170e2d',1.35);
+   c.save();c.clip(path(crown));
+   // 各褶皱边缘用浅色窄面过渡。
+   fill('M388 76 Q403 48 444 30 C440 36 411 63 408 70 L400 80Z',g(397,62,419,53,'#7872ab26','#7b78b40b'));
+   fill('M398 95 C387 90 389 79 397 68 Q391 88 423 72 Q447 58 466 36 C465 59 422 87 398 95Z',g(414,69,418,89,'#362c6280','#171335cc','#14103100'));
+   fill('M394 86 Q405 95 430 74 Q411 95 396 92Z','#120e2859');
+   pen('M391 77 Q387 84 394 90 M396 92 Q407 92 419 84','#130d3180',.78);
+   fill('M374 109 C389 115 407 107 425 86 C404 119 397 129 380 135Z','#10102a70');
+   fill('M375 94 Q382 121 401 112 Q418 98 434 85 Q387 117 375 110Z','#50457c38');
+   fill('M431 49 C456 23 465 13 478 11 C461 26 460 42 461 53Z','#9d94c117');
+   fill('M474 10 L527 9 Q555 24 574 23 C556 22 538 25 519 36 Q496 29 492 19Z',g(495,12,494,39,'#4c458207','#69609527','#695a9910'));
+   fill('M489 18 C504 29 514 30 516 37 Q534 20 555 24 C531 30 519 41 510 49 C494 68 469 78 438 84 C473 69 497 50 506 39Z',g(502,19,511,46,'#21194200','#20184187','#12103194','#100f3091'));
+   fill('M440 96 C468 71 494 71 513 45 C529 27 540 24 550 25 C529 27 523 58 506 66 Q479 79 465 99Z','#5c568724');
+   fill('M438 92 C465 71 494 72 516 40 Q501 72 438 92Z','#0d0b25a6');
+   pen('M466 78 C516 65 505 27 550 25','#161430a6',.82);
+   pen('M481 72 Q506 58 510 48 M514 44 Q530 24 552 25','#8478bc38',.52);
+   fill('M459 99 C494 54 534 48 576 58 C596 63 611 79 621 98 C557 45 518 60 459 99Z',g(539,55,539,65,'#55457c00','#201a4873','#100e2ba3'));
+   fill('M618 60 C626 65 649 103 646 104 C632 111 622 91 619 82 Q618 76 618 60Z','#5b539525');
+   fill('M593 63 C610 77 618 89 620 103 L632 136 L635 122 Q623 80 593 63Z','#0c082640');
+   fill('M613 52 Q615 65 628 69 L641 86 Q630 66 614 66Z','#170f33bd');
+   fill('M421 93 L438 89 Q446 80 472 75 Q435 90 431 103 L436 120 L426 112Z','#0c082370');
+   pen('M430 106 Q434 96 444 89 M466 93 Q476 80 492 69 M481 20 Q484 26 484 32','#15122d80',.78);
+   pen('M570 31 Q590 35 602 47 M467 15 Q472 12 480 12 M383 98 Q385 91 389 85','#9e94d642',.67);
+   // 几缕短毛与细线高光。
+   pen('M476 17l4 1 M503 14l4 1 M501 15l2 .6 M530 29l2 -1 M528 31l1.7 -.7 M466 27l-1.8 4 M396 83l.7 2.8 M397 83l.4 1.3 M610 78l3 3 M621 79l2.5 3.5 M623 81l1.5 1.5 M564 50l4 .3 M527 54l1.3 -.3','#c0baff20',.58);
+   c.restore();
+   pen(crown,'#170e2d',.89);
+   pen('M391 133 Q401 125 412 111 M439 123 Q504 61 548 62 C585 62 619 95 624 119','#10081f',1.04);
+   // 蓝色小翅膀与白色幽灵徽章。
+   fill('M431 93 C405 82 421 43 451 43 Q479 35 486 60 Q486 72 471 82 Q450 96 431 93Z','#0b062551');
+   fill('M466 60 Q473 43 480 40 C491 35 497 48 489 56 C497 57 495 74 484 73 Q471 70 466 60Z','#0907206b');
+   fill('M467 57 C471 47 480 35 486 37 C495 39 493 55 485 56 C496 57 492 73 483 70 C473 67 470 64 467 57Z',g(470,53,491,47,'#4971dd','#8ac3ff','#aad9ff','#c5e5ff'),'#140d34',1.35);
+   fill('M469 59 Q481 56 489 50 L486 54 Q477 54 474 59 Q483 52 489 56 C482 55 475 60 476 63 Q485 71 491 62 C487 75 472 68 469 59Z','#4971d7b0');
+   pen('M476 47 Q481 38 486 39 M486 58 Q490 58 490 61','#e8f8ff',1.2);
+   pen('M479 55 Q485 55 488 52','#445dbe',.85);
+   oval(472.7,57.6,3.2,6.1,'#5a8af3',-.09);
+   oval(473.8,57.8,.72,4.65,'#a1d8ff',-.04);
+   const ghost='M418.4 59.1 C421.8 44.1 435.5 35.3 447.5 34.4 C460.1 33 470.4 42.3 471.7 54.9 C473.3 67.6 464 78.6 450.1 82.8 C435.1 87.2 423.2 81.5 419.7 73 Q416.8 67.3 418.4 59.1Z';
+   fill(ghost,g(433,37,451,84,'#fffefe','#faf6ff','#fff8ff','#f5e9fc','#b8b3de'),'#130d30',1.32);
+   fill('M420 70 C422 86 448 89 464 73 C469 68 472 62 471 54 Q464 75 449 78 Q428 84 420 70Z','#aaa1d159');
+   pen('M420.3 69.2 Q416.9 53.6 432.4 42.6 Q446 32.8 456.4 37.9','#ffffff',1.3);
+   pen('M432 81 Q440 83 445 81 M466 68 Q470 62 470 54','#ffffffaa',.67);
+   for(const [x,y,w,h] of [[432,57.5,4.2,5.8],[454.5,50.3,5.1,5.95]]){
+    oval(x,y,w+.6,h+.3,'#e7d9f4',.05);
+    oval(x,y,w,h,g(x,y-h,x,y+h,'#201543','#423071'),.05);
+    oval(x-1.2,y-h*.49,.69,1.05,'#ada3d568',.4);
+   }
+   fill('M437.7 62.2 Q439.4 64 442 61.9 Q442.9 59 445 60.2 Q447.9 61.3 449.7 57.7 C452.5 60.3 445.4 67.1 442.6 66.1 Q438.8 65.6 437.7 62.2Z',g(443,60,445,66,'#af1841','#fe4373','#ff7898'),'#bf2452',.46);
+   oval(429,67.7,3.6,2.25,'#fb85b5b0',-.54);oval(459.5,57.6,3.28,2.7,'#ff71a6db',-.65);
+   pen('M428 66l-.3 2 M429.6 65.4l-.3 1.9 M458.5 56l-.3 2 M460.4 55.3l-.3 2.1','#ff80ad',.77);
+   c.restore();
+ }
+
+ function cross(c){
+   c.save();
+   const {fill,pen,g,oval}=ink(c);
+   // 缝线沿两条软夹的切线排列，交点处只保留一针。
+   const arms='M419.9 109.1 C428.1 117 438 133.3 451.6 146.9 M415.8 146.4 C421.9 137.7 446.4 117.1 459.4 110.6';
+   c.save();c.translate(.3,3.1);
+   pen(arms,'#66113e54',18.3);pen(arms,'#42082d3a',15);
+   c.restore();
+   pen(arms,'#170c25',15.65);
+   pen(arms,g(432,103,435,152,'#312443','#1c142e','#191329','#120b20'),13.13);
+   pen(arms,g(426,105,433,150,'#473753','#2a1e37','#312740','#2d203e','#1a1129'),10.35);
+   fill('M414 110 Q416 104 419 105 C421 104 424 108 424 108 Q416 105 414 110Z','#bbb0d04d');
+   fill('M440 116 Q455 101 461 105 Q458 104 440 116Z M428 129 Q409 142 412 148 Q413 143 428 129Z','#bbb0d04d');
+   pen('M450.3 141 Q457 147 453 150 M418 116 Q422 120 423 122 M439 126 Q449 117 461 113','#100b23a6',.83);
+   pen('M416 105 Q421 102 424 108 M455.6 105 Q462.4 101.7 464.2 108.5 M411 144 Q412 141 416 138','#ac9fca61',.72);
+   const stitches=[[419.5,110],[422.5,114],[426,118.4],[430.1,123],[435.2,129.2],[440.1,135],[443.5,139.1],[447.2,142.9],[450.6,146.6],[417,144.3],[421,140.6],[424.8,137],[429.6,133],[441.3,124.4],[445.2,121.4],[449.7,118],[454.1,114.9],[458.5,111.5]];
+   for (let i=0;i<stitches.length;i++){
+     const [x,y]=stitches[i],a=i<9?-.69:.86;
+     oval(x+.13,y+.38,1.03,1.69,'#100e21a6',a);
+     oval(x,y,.79,1.25,i%3?'#e1d4f3':'#fff4fc',a);
+     oval(x-.17,y-.37,.46,.61,'#fff',a);
+   }
+   c.restore();
+ }
+ function heart(c){
+   c.save();
+   const {fill,pen,g,oval}=ink(c);
+   const heartPath='M623.7 199.4 Q620.7 195.4 612 186.8 C603.3 177.7 614 165.4 620.7 172.9 Q623.4 174.7 624.7 178.7 C629.3 169.9 636 170.5 639.3 176.6 C643.6 184.5 632.1 192.4 623.7 199.4Z';
+   c.save();c.translate(.65,2.45);fill(heartPath,'#81214c75','#70204c4d',2.7);c.restore();
+   fill(heartPath,g(617,172,626,200,'#fff','#fafaff','#fbf7ff','#e7e6fa','#d0c9ef'),'#241126',1.42);
+   fill('M613 188 C618 194 639 184 639.5 179 C641 185 630 193 623.6 198.2Z','#d5d1f245');
+   pen('M611.2 182 C609.5 174.8 616.4 171.2 620 175.2 M628.6 176.6 Q634 171 637.2 177.4','#fff',1.64);
+   pen('M623.7 199.3 Q628.8 195.8 636.1 188.2','#23132d',1.47);
+   oval(614.5,177.7,1.23,2.27,'#fff',.68);
+   c.restore();
+ }
+ function pins(c){
+   c.save();
+   const {fill,pen,g,oval}=ink(c);
+   const outline='M451.1 209 L454.9 214.3 M457.2 211.1 L465.4 205.8 M467.8 211.7 L456.8 217.5 L462 223.4 L465.8 220.3';
+   c.save();c.translate(.36,1.42);pen(outline,'#9c285475',2.85);c.restore();
+   pen(outline,'#341532',2.4);
+   pen(outline,g(451,205,458,221,'#3f254d','#2b2045','#241533'),1.52);
+   pen('M451.2 208.6l1 1.55 M459.4 209l1.6 -1 M463.4 213.4l1.9 -1 M458.1 218.3l1 1.2','#c9b1d1a6',.52);
+   c.restore();
+ }
+ function accent(c,st){
+   c.save();
+   if(st.mark){
+     const {j,t,rx,ry}=st.markPoint,p=st.mark.arr[j-1],q=st.mark.arr[j];
+     c.translate(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t);
+     c.rotate(q.d+q.angle-(q.orig??q.angle));c.translate(rx-491,ry-174)
+   }
+   const {pen,oval}=ink(c);
+   pen('M491 168.4 L497.9 180.8 M483.5 173.1 L487.7 172.9 L493.5 183.1','#451733',1.53);
+   pen('M491.2 168.3 L498 180.9','#291431',.78);
+   pen('M491.1 168.4l1 1.55 M488 172.9l1.4 2.2','#c9b1d1a6',.52);
+   oval(491,168.1,.98,1.26,'#221331',-.78);
+   oval(491,167.83,.35,.56,'#c8c1e8',-.78);
+   c.restore();
+ }
+ return {hat,cross,heart,pins,accent};
+})();
+
+</script>
+<script>
+// 复用第 03 次实验的双眼几何、注视及着色，仅将输出接到头部坐标。
+const Outline=(()=>{
+ const U=[[123,111],[129,109,142,108,153,106],[161,104.5,170,103.5,181,103.7],
+ [192,103.8,201,104.8,212,106.6],[232,109.8,245,113.5,258,117],
+ [274,121,286,127,298,134.3],[310,140.8,321,146,331,153.8],[342,162,351,173,357,181]];
+ const D=[[123,111],[121.7,120,122.4,140,124.8,154],[126.6,165,130.4,178,135.8,184.8],
+ [143,194,155,218,172.5,228.1],[190,237.6,213.5,243.6,233,245.6],
+ [245.2,246.8,257.4,249.3,268,248],[287,245.7,307.6,230.4,320,216.4],[330.2,205,342,186.5,357,181]];
+ const Closed=[[123,149],[129,157,137,165,146,172],[153,177.5,162,182,174,187],
+ [185,191.6,194,195.5,207,199],[220,202.5,229,204.5,242,205.7],
+ [254,206.8,266,207,278,206.1],[294,204.9,305,202.5,318,198.6],[333,194.1,345,188.5,357,181]];
+ // 可见的虹膜外缘。上方藏入上睑的扇区沿两侧切向补全。
+ const I=[[159,101.5],[151.8,111.2,147,127.4,147,150.8],[147.1,175,152.1,194,161.9,207.8],
+ [167.5,215.7,174.2,225,181.9,231.5],[192.6,240.4,214,245.2,232.8,246.1],
+ [235.4,246.3,237.5,246.2,239.8,244.8],[252.7,236.7,270.3,219.8,280.4,201.8],
+ [291.3,181.8,297.3,158.9,297.5,141.2],[297.6,127.2,296.5,115.5,292.8,105.4],
+ [281,72,249,62,220,65],[195,67.7,174,81.3,159,101.5]];
+ // 睫毛带上缘，三束的顶端分别取自 (47,64)、(110,46)、(166,32)。
+ const Lash=[[123,111],[119,131,121,165,132,188],[111,169,105,139,100,115],
+ [98,103,68,86,47,64],[68,77,105,79,137,76],
+ [127,70,114,60,110,46],[131,63.5,157,65.8,187.5,64.9],
+ [177,55,168,42,166,32],[189,58,206,65,231,70.1],
+ [263,76.6,290,86,312,102.3],[336,120.2,352,141.7,365,162.2],
+ [352,151.4,339.8,143.9,331.5,140.4],[344.4,153.2,353,166,357,181]];
+ const ShutLash=[[123,149],[122,154,123,166,133,178],[121,172,112,159,106,149],
+ [99,140,70,139,52,123],[77,130,106,131,133,139],
+ [121,134,111,123,106,112],[127,128,148,143,170,153],
+ [163,145,153,132,151,123],[174,148,195,157,219,165],
+ [244,173,275,178,306,177],[329,176,348,173,363,173.5],
+ [354,176,347,178,343,179],[347,180.2,352,181,357,181]];
+ // 遮盖和着色由同一轮廓驱动。几个独立的局部编辑量在这里进入。
+ const mix=(a,b,t)=>a+(b-a)*t, clamp=(v,l=0,u=1)=>Math.max(l,Math.min(u,v));
+ function transform(arr,fn){return arr.map((seg,j)=>{let out=[];for(let i=0;i<seg.length;i+=2){out.push(...fn(seg[i],seg[i+1],j,i))}return out})}
+ function ease(shape,target,t){return shape.map((p,i)=>p.map((x,j)=>mix(x,target[i][j],t)))}
+ function geom(s,g={}){
+  const {bend=0,pull=0,knee=0,lash=0,side=0}=g,closed=1-clamp(s.open);
+  const lag=x=>s.y*12*Math.sin(Math.PI*clamp((x-123)/234));
+  const up=ease(transform(U,(x,y)=>[x,y+lag(x)]),Closed,closed);
+  const low=ease(transform(D,(x,y)=>{
+   const weight=Math.sin(Math.PI*clamp((x-132)/224));
+   const change=(1.5*s.y+10*bend)*weight*weight*clamp((y-188)/40);
+   return [x+side*7.5*Math.sin(Math.PI*clamp((y-122)/112))*clamp((188-x)/46),y+change]
+  }),Closed,closed);
+  const iris=transform(I,(x,y)=>{
+   const d=clamp((y-173)/71), r=d*d*(3-2*d);
+   return [x+(-.29*pull*(x-222)+13*knee)*r,y]
+  });
+  const fringe=ease(transform(Lash,(x,y,j,i)=>{
+   let u=x,v=y;
+   if(j===3||j===4&&i===0){u-=lash*(i===4?19:9);v-=6*lash}
+   if(j===5||j===6&&i===0){u-=lash*6;v-=lash*6}
+   if(j===7||j===8&&i===0){u-=lash*6;v-=lash*8}
+   return [u,v+lag(x)*clamp((x-118)/47)]
+  }),ShutLash,closed);
+  return {up,low,iris,fringe}
+ }
+ function path(rows,p=new Path2D(),reverse=false,skip=false){
+  if(!skip)p.moveTo(...(reverse?rows.at(-1).slice(-2):rows[0]));
+  for(let j=1;j<rows.length;j++){
+   if(!reverse)p.bezierCurveTo(...rows[j]);
+   else{let k=rows.length-j,[a,b,c,d]=rows[k];p.bezierCurveTo(c,d,a,b,...rows[k-1].slice(-2))}
+  }return p
+ }
+ function band(a,b){let out=path(b,path(a),true,true);out.closePath();return out}
+ function parts(rows){
+  return rows.slice(1).map(([a,b,c,d,e,f],j)=>[rows[j].slice(-2),[a,b],[c,d],[e,f]])
+ }
+ return {geom,path,band,parts,transform};
+})();
+
+
+
+// 画面右侧的眼睛按同一张原画单独定形。坐标从鼻侧走向眼尾。
+// 低头时露出的虹膜上沿、刘海后的内眼角按相邻切线延展。
+const FarEye=(()=>{
+ const top=[[559,270],[566,248,578,235,592,230],[599,227.5,608,227.2,619,225.2],[631,223,643,218,656,216.3],
+ [674,214.1,692,215.3,705,218.5],[715,221,723,224,730,227.8],[739,232.8,746,239,749.6,244.1],[751,246.2,751.8,249,751.5,251]];
+ // 鼻侧较陡。底缘过短平段，在 (622,340) 处换向，向眼尾斜收。
+ const bottom=[[559,270],[556.6,285,557,301.5,565,315.6],[571,326,581,331.8,593,333.5],
+ [604,334.7,614,335.8,622,340.2],[642,338.2,662,334,679,324.8],[696,315.6,715,296.3,730.7,281.8],
+ [738.2,274.8,744,266.6,748,259],[750,255.2,751,253,751.5,251]];
+ const fold=[[559,270],[562,274,569,279.5,579,284],[588,288,602,291.3,616,293],
+ [631,294.6,646,294.5,659,293.3],[674,292,687,289,701,285.1],
+ [713,281.7,720.6,278.5,730,274.2],[737,271,741,269,746,265.7],[749,263.5,752,261.2,755,259]];
+ // 睫毛上沿跨过原稿的浅色断口，连续接到第一束尖端。
+ const fringe=[[559,270],[567,238,584,214,606,200.2],[616,194,626,188.3,637,184.6],
+ [645,181.9,653,179.8,662,178.6],[677,176.6,694,177.5,707,177.8],
+ [720,176,733,168.4,744,160],[741,170,733,179,728,183],
+ [747,188,771,192,791,182],[784,192.3,772,197,759,198],
+ [775,209,801,218,820,207],[810,219,798,223,792,224],
+ [802,240,824,246.8,841,250],[817,256,796,259,787,268],
+ [773,282,749,285,710,316],[727,297,752.3,265.6,751.5,251]];
+ const shut=[[559,270],[579,274,596,276,608,276],[623,276,631,274.5,641,273],
+ [650,271.6,654,270.3,663,268.2],[679,264.4,693,261.5,703,258],
+ [717,254,725,249.5,733,240],[731,247,728,252,722,256],
+ [744,252,758,246,778,232],[775,241,769,248,759,251],
+ [776,250,789,246,800,239],[797,246,787,254,781,256],
+ [796,259,814,259,832,254],[811,264,791,266,781,270],
+ [767,276,754,279,731,288],[742,278,755,265,755,259]];
+ // 单独控制虹膜。下端与眼睑相切后向上折入斜长侧缘。
+ const border=[[583,228],[563.3,246.2,551.2,271.2,552.9,293],[553.5,301.3,556.4,311.2,561.1,318.2],
+ [568.4,329,579.6,332.8,592.8,333.7],[604.6,334.7,613.3,336,621.3,339.5],
+ [624.4,337.4,631.7,331.2,637,327.2],[649.8,317.5,661.4,306.5,670.5,292.6],
+ [684.2,271.7,698.5,241.4,702,216.4],[703.6,205,701,192,696,184],
+ [686,170,661,166,643,174.7],[624,184,600,203,583,228]];
+ // 瞳孔、虹膜纹理和反光沿着远眼的局部切面绘制，外沿保持独立的曲线。
+ const matrix=[.855,.122,-.226,.898], anchor=[619,257];
+ function inverse(x,y){
+  let [a,b,c,d]=matrix,det=a*d-b*c; x-=anchor[0];y-=anchor[1];
+  return [221+(d*x-c*y)/det,160+(-b*x+a*y)/det]
+ }
+ const localBorder=Outline.transform(border,inverse);
+ const blend=(a,b,t)=>a.map((row,k)=>row.map((v,i)=>v+(b[k][i]-v)*t));
+ function geom(s,g={}){
+  const {bend=0,pull=0,knee=0,side=0,lash=0}=g;
+  const warp=(x,y)=>[x,y+s.y*10*Math.sin(Math.PI*Math.max(0,Math.min(1,(x-559)/192.5)))];
+  const idle=Outline.transform(bottom,(x,y)=>[x-5*side*Math.max(0,1-Math.abs(x-718)/31),y+8*bend*Math.max(0,1-Math.abs(x-639)/80)]);
+  const lashShape=Outline.transform(fringe,(x,y,j,k)=>{
+   const xy=warp(x,y);if(j===5||j===7||j===9||j===11){xy[0]+=lash*(k===4?10:3);xy[1]-=lash*(k===4?5:2)}
+   return xy
+  });
+  const iris=Outline.transform(localBorder,(x,y)=>{
+   const t=Math.min(1,Math.max(0,(y-173)/71)),r=t*t*(3-2*t);
+   return [x+r*(-.19*pull*(x-223)-10*knee),y]
+  });
+  return {up:blend(Outline.transform(top,warp),fold,1-s.open),low:blend(idle,fold,1-s.open),
+   iris,fringe:blend(lashShape,shut,1-s.open)};
+ }
+ return {geom,matrix,anchor}
+})();
+
+// 双眼共用一个目标。坐标原点为眼球中心连线的中点，眼距为 1，向右和向下为正。
+const Sight=(()=>{
+ const rad=Math.PI/180,roll=14*rad,c=Math.cos(roll),s=Math.sin(roll),limit=(v,a,b)=>Math.max(a,Math.min(v,b));
+ const norm=([x,y,z])=>{let d=Math.hypot(x,y,z);return [x/d,y/d,z/d]};
+ const at=(pt,eye)=>norm(pt.map((v,i)=>v-eye[i]));
+ const origins=[[-.5*c,-.5*s,0],[.5*c,.5*s,0]],home=origins.map(e=>at([0,0,6],e));
+ const span=10, smooth=t=>t*t*(3-2*t);
+ function blink(t){
+  if(t<0||t>.313)return 1;if(t<.107)return 1-smooth(t/.107);if(t<.145)return 0;
+  return 1-((.313-t)/.168)**2.25
+ }
+ function pose(t=0){
+  const keys=[[0,0,0,6,1],[.66,.015,0,6,1],[.83,-.19,.73,3.5,.815],[1.5,-.15,.75,3.4,.8],[1.69,.27,.69,3.4,.8],[2.1,.285,.7,3.4,.77],
+  [2.32,-.74,-.17,7.5,1],[2.75,-.705,-.14,7.6,1],[3.36,-.67,-.12,7.7,.975],
+  [3.93,.02,-.33,6,1],[4.48,.8,-.12,5,1],[4.84,.75,-.07,5,.985],[5.2,.73,-.05,5,.975],
+  [5.52,.06,.01,5,1],[5.95,0,.02,4,1],[6.86,0,.015,1.28,.988],[7.46,0,.008,1.28,.98],
+  [8.51,0,0,18,1],[8.99,0,0,18,1],[9.37,-.016,0,6.25,1],[9.82,0,0,6,1],[10,0,0,6,1]];
+  t=(t%span+span)%span;let j=1;while(j<keys.length-1&&t>keys[j][0])j++;
+  const a=keys[j-1],b=keys[j],p=smooth((t-a[0])/(b[0]-a[0]));
+  const val=i=>a[i]+(b[i]-a[i])*p, phase=t*Math.PI*2/span;
+  return {u:val(1),v:val(2),depth:1/((1-p)/a[3]+p/b[3]),lid:val(4),time:t,
+   breeze:.56*Math.sin(phase*2)+.27*Math.sin(phase*3)+.15*Math.sin(phase*7),
+   light:.092*Math.sin(phase*2),pupil:1+.04*Math.sin(phase*3),
+   blinkAge:Math.min(...[.62,5.175,9.065].map(t0=>t>=t0?t-t0:Infinity))}
+ }
+ function solve({u=0,v=0,depth=6,lid=1,light=0,breeze=0,pupil=1,blinkAge=Infinity}={}){
+  const z=limit(depth,1.25,18),T=[.56*limit(u,-1,1)*z,.355*limit(v,-1,1)*z,z];
+  const eyes=origins.map((origin,i)=>{
+   const direction=at(T,origin),[x,y,zz]=direction;
+   // 参考图作为 6 个眼距时的基准姿态。对方向矢量在画面中的偏移做两套投影标定。
+   // 鼻侧眼裂本来就窄，极端视线下用平滑投影保留瞳孔的可见部分。空间射线不随画法改变。
+   let dx=(x-home[i][0])*(i?83:96),dy=(y-home[i][1])*(i?85:99);
+   if(i&&dx<0)dx/=Math.pow(1+(dx/32)**4,.25);
+   if(i&&dy<0)dy/=Math.pow(1+(dy/22)**4,.25);
+   const drop=limit((x*-s+y*c)-(-s*home[i][0]+c*home[i][1]),-.42,.48);
+   return {right:!!i,origin:[...origin],direction,dx,dy,x:dx/44,y:drop/.37,
+    open:limit(lid-.115*Math.max(0,drop),0,1)*blink(blinkAge-(i?.008:0)),light,
+    pupil:pupil*(1-.109*Math.max(0,1/z-1/6)),breeze,yaw:Math.atan2(x,zz)/rad,pitch:Math.atan2(y,Math.hypot(x,zz))/rad}
+  });
+  const dot=eyes[0].direction.reduce((d,x,i)=>d+x*eyes[1].direction[i],0);
+  return {eyes,T,angle:Math.acos(limit(dot,-1,1))/rad}
+ }
+ function track(time,sequence=0){
+   let a=pose(time);if(!sequence)return a;
+   let p=(time%10+10)%10;
+   let near=smooth(limit((p-.74)/2.75,0,1))-smooth(limit((p-5.6)/2.94,0,1));
+   return {...a,u:0,v:0,lid:1,pupil:1,light:0,blinkAge:p>=9.15?p-9.15:Infinity,depth:18+(1.25-18)*near}
+ }
+ return {pose,solve,span,blink,track}
+})();
+
+const MarchPair=(()=>{
+'use strict';
+const π=Math.PI, sin=Math.sin,cos=Math.cos, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+function seeded(k){return ()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296)}
+function curve(pts,t){
+ let u=1-t, a=u*u*u, b=3*u*u*t,c=3*u*t*t,d=t*t*t;
+ return [0,1].map(i=>a*pts[0][i]+b*pts[1][i]+c*pts[2][i]+d*pts[3][i])
+}
+function blend(p,q,t){return p.map(([x,y],i)=>[mix(x,q[i][0],t),mix(y,q[i][1],t)])}
+function lengthwise(p,t,dx=0,dy=0){
+ const [x,y]=curve(p,t),a=curve(p,t-.001),b=curve(p,t+.001),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+ return [x+dx*cos(ang)-dy*sin(ang),y+dx*sin(ang)+dy*cos(ang)]
+}
+const pstr=p=>p.join(' '), cstr=p=>'M'+p[0]+' C'+p.slice(1).join(' ');
+function draw(ctx,state={},layers={}){
+ const {skin=true,hair=true,glint=true,debug=false}=layers;
+ const ink=true,iris=true;
+ const W=ctx.canvas.width,H=ctx.canvas.height;
+ const {eyes,T,angle:vergence}=Sight.solve(state);
+ const air=state.breeze||0, R=seeded(31925);
+ const {path,band,parts,transform}=Outline;
+ 
+ const draw=(path,paint,a=1)=>{ctx.globalAlpha=a;ctx.fillStyle=paint;ctx.fill(path);ctx.globalAlpha=1};
+ const fill=(d,col,a)=>draw(new Path2D(d),col,a);
+ const stops=(g,colors)=>{colors.forEach((c,i)=>Array.isArray(c)?g.addColorStop(c[0],c[1]):g.addColorStop(i/(colors.length-1),c));return g};
+ const grad=(x,y,u,v,...cs)=>stops(ctx.createLinearGradient(x,y,u,v),cs);
+ const rad=(x,y,r,...cs)=>stops(ctx.createRadialGradient(x,y,0,x,y,r),cs);
+ function oval(x,y,w,h,c,a=1,r=0){
+  if(w<=0||h<=0)return;
+  let path=new Path2D();path.ellipse(x,y,w,h,r,0,π*2);draw(path,c,a)
+ }
+ function glow(x,y,w,h,c,a=1,r=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(w,h);
+  oval(0,0,1,1,rad(0,0,1,c,[.45,c+'83'],c+'00'),a);ctx.restore()
+ }
+ // 以可变宽度沿贝塞尔曲线运笔，首尾有收锋。
+ function brush(pts,wd,col,a=1,start=0,end=1,power=.8,offset=0,N=28){
+  const p=new Path2D(),back=[];
+  for(let i=0;i<=N;i++){
+   const v=i/N,t=mix(start,end,v), k=(typeof wd==='number'?wd:wd(v))*Math.pow(Math.max(0,sin(v*π)),power)/2;
+   let xy=lengthwise(pts,t,0,offset+k);back.push(lengthwise(pts,t,0,offset-k));
+   if(i)p.lineTo(...xy);else p.moveTo(...xy)
+  }
+  for(let i=N;i>=0;i--)p.lineTo(...back[i]);p.closePath();draw(p,col,a);
+ }
+ function gem(x,y,r,col,a=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+  fill('M0 -1.34 Q.1 -.14 .93 0 Q.1 .14 0 1.34 Q-.1 .14 -.93 0 Q-.1 -.14 0 -1.34Z',col,a);ctx.restore()
+ }
+
+
+
+ const shade=(p,c,a=1)=>draw(p,c,a);
+ function line(p,wd,c,a=1){
+  ctx.save();ctx.strokeStyle=c;ctx.globalAlpha=a;ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=wd;ctx.stroke(p);ctx.restore()
+ }
+ // 一条连续的笔触可以跨多个三次曲线段，宽度在各节点间平滑过渡。
+ function ribbon(rows,widths,c,a=1,offset=0){
+  const sp=parts(rows),left=[],right=[];
+  sp.forEach((seg,j)=>{
+   for(let i=0;i<=20;i++){
+    const t=i/20,w=mix(widths[j],widths[j+1],t*t*(3-2*t))*.5;
+    left.push(lengthwise(seg,t,0,offset-w));right.push(lengthwise(seg,t,0,offset+w))
+   }
+  });
+  let p=new Path2D();p.moveTo(...left[0]);for(const v of left.slice(1))p.lineTo(...v);
+  for(let i=right.length-1;i>=0;i--)p.lineTo(...right[i]);p.closePath();shade(p,c,a)
+ }
+
+
+ // 双眼共享面部坐标。背景和发束可整体关闭，输出透明双眼。
+ function eye(s){
+  const {x:gx,y:gy,light:L,open:o,right,dx,dy}=s,shut=1-o,angle=Math.atan2(dy,dx);
+  const {up,low,iris:rim,fringe}=(right?FarEye:Outline).geom(s,layers.shape||{});
+  const aperture=band(up,low),fullRim=path(rim),lashPath=band(fringe,up);
+  fullRim.closePath();
+ const fade=clamp(o*4),raise=shut*83+gy*o*8;
+ const push=(p,n)=>transform(p,(x,y)=>[x,y+n*Math.sin(π*clamp((x-(right?559:123))/(right?192.5:234)))]);
+
+if(right){
+
+  if(skin){
+   glow(728,296-17*shut,47,46,'#ff7d82',.28,.21);
+   ribbon(low,[0,4,5,5,4,8,10,0],grad(575,330,733,271,'#ee525c','#e7536509','#e95666'),.21*fade,1);
+   ribbon(up,[0,28,42,68,75,65,35,0],'#ed6676',.19*o,-13);
+  }
+  if(ink){
+   let v=shut*77+7*gy*o;
+   const line0=[[588,196+.58*v],[618,153+v],[679,139+v],[729,166+.83*v]];
+   brush(line0,t=>4.2+1.6*t,'#bf3957',.82);
+   brush(line0,2.6,'#ffd0bf',.46,.04,.95,.69,4.5);
+   brush([[578,209+.64*v],[615,174+v],[648,169+v],[689,175+.93*v]],2.8,'#b12f4c',.88);
+  }
+}else{
+ if(skin){
+  glow(144,196-18*shut,38,65,'#ff7d83',.32,-.42);
+  ribbon(low,[0,4,11,9,6,9,17,0],'#f18982',.17*fade,.6);
+  ribbon(up,[0,68,82,84,83,63,36,0],'#e25368',.13*o,-16)
+ }
+ if(ink){
+  let crease=[[269-63*shut,63+raise],[296-46*shut,62+raise],[340-25*shut,76+.92*raise],[369,111+.56*raise]];
+  brush(crease,t=>7-3*t,'#c63d60',.89,0,.99,.77);
+  brush(crease,3.4,'#ffd0bf',.50,.08,.99,.68,5.8);
+  brush(crease,1.35,'#a5244e',.63,.06,.94,.76,-3.8);
+  brush([[246-29*shut,69+raise],[278,78+raise],[352,104+raise*.72],[361,135+raise*.36]],2.6,'#cc3b5c',.91);
+ }
+
+}
+ const narrow=Math.sqrt(1-(dx*dx+dy*dy)/(136*136));
+ function toIris(){
+  const center=right?FarEye.anchor:[221,160];
+  ctx.translate(center[0]+dx,center[1]+dy);ctx.rotate(angle);ctx.scale(narrow,1);ctx.rotate(-angle);
+  if(right)ctx.transform(...FarEye.matrix,0,0);
+  ctx.translate(-221,-160)
+ }
+ function drawIris(){
+  ctx.save();toIris();ctx.clip(fullRim);
+  shade(fullRim,grad(225,76,201,246,'#2d1130',[.23,'#68123d'],[.416,'#ab1b51'],[.628,'#f44272'],[.8,'#ff738a'],'#ffa092'));
+  glow(213,219,69,65,'#ffb199',.82,.21);
+  glow(215+L*10,221,45,30,'#ffd3b4',.81,.19);
+  glow(197,187,61,39,'#ff4773',.5);
+  const rr=seeded(5058);
+  for(let j=0;j<163;j++){
+   const a=rr()*2*π, r=36+rr()*25, w=.004+rr()**3*.044, len=6+rr()*29;
+   function xy(k,da){return [221+cos(a+da)*k-11*sin(a),158+sin(a+da)*k*1.25]}
+   let p=new Path2D();p.moveTo(...xy(r-len*.5,-w*.2));p.quadraticCurveTo(...xy(r,w),...xy(r+len*.45,0));p.quadraticCurveTo(...xy(r,-w*.66),...xy(r-len*.5,-w*.2));
+   shade(p,['#ffda93','#ffd4a6','#9a1545','#ff4777','#591438'][j%5],.026+rr()*.113)
+  }
+  fill('M142 160 Q175 144 206 149 L191 145 Q221 145 242 153 L238 147 Q278 165 293 191 L320 94 L135 17Z',grad(212,96,212,192,'#251333','#721448','#b32b5f'),.38);
+  fill('M151 185 Q180 178 207 190 Q238 198 270 227 L246 261 L152 255Z',grad(176,180,218,235,'#ff798b','#ffb69d','#ff8797'),.32);
+  if(right){
+   // 远眼的折角、内外侧墨线与亮边都跟随自身的轮廓。
+   ribbon(rim,[7,5,2,1,1,1,1,3,4,3,7],'#ff7584',.53,-6);
+   const dark=grad(218,120,207,247,'#160a25','#501033','#91163e','#b12446','#bc2d4e');
+   ribbon(rim,[29,22,14.5,6,10.2,11.4,10,19,17,16,29],dark);
+   ribbon(rim,[21,15,7,2,5,5,4,13,12,13,21],grad(217,118,207,246,'#130922','#350d36','#831236'),.54);
+   const rrEdge=parts(rim);
+   brush(rrEdge[2],2.2,'#ffa595',.8,.17,1,.62,-7.6);
+   brush(rrEdge[3],2.4,'#ffccb0',.84,0,.86,.58,-7.9);
+   brush(rrEdge[5],2.6,'#ff8b91',.7,.22,1,.67,-8.9);
+  }else{
+  ribbon(rim,[8,5,4,2.7,2,1.7,4,5.7,8,9,8],'#ff747e',.81,-5);
+  let border=grad(218,116,206,245,'#20102b','#541137','#8a1842','#b52e54','#c63e5c');
+  ribbon(rim,[18,12,7,7,11,11,9,14,17,16,18],border,1);
+  ribbon(rim,[14,6,3,3,4,4,4,7,12,13,14],grad(200,120,202,244,'#19122a','#371033','#a4234b'),.56);
+  // 细碎反射沿下边缘分段走向铺设，防止圆弧高光重新把底部画圆。
+  ribbon(rim,[0,.3,1.4,2.6,1.5,.8,1.6,.2,0,0,0],'#ffb8a3',.68,-8.5);
+  brush([[168,201],[178,224],[200,229],[225,233]],2.1,'#ffd8b4',.68);
+  brush([[181,219],[191,230],[216,232],[232,232]],1.4,'#fff3cc',.87);
+  brush([[245,227],[256,217],[274,202],[281,178]],2.7,'#ffab96',.77);
+  }
+  glow(168,183,16,24,'#ff97b0',.52,-.38);
+  glow(259,211,9,30,'#ff8b94',.4,.65);
+  for(let i=0;i<34;i++){
+    const a=rr()*π, r=31+31*rr(),x=220+cos(a)*r-10*sin(a),y=158+sin(a)*r*1.14,b=.26+rr()**3*1.6;
+    oval(x,y,b*.64,b,i%3?'#ffdfaf':'#fff6d1',.18+rr()*.49,a-1.14)
+  }
+  gem(179,201,3.1,'#fff4d7',.91);gem(240,212,2.36,'#fff1d3',.91);
+  ctx.save();ctx.translate(219,158);ctx.scale(s.pupil,s.pupil);
+  glow(-1,1,42,48,'#7c0c44',.77);
+  fill('M4 -36 C26 -38 22 -7 9 15 Q-5 43 -14 23 C-24 4 -14 -28 4 -36Z','#7a1447',.42);
+  fill('M6 -30 C18 -30 20 -15 15 -3 C10 12 2 26 -5 27 C-16 28 -17 8 -14 -6 C-11 -20 -4 -30 6 -30Z',grad(2,-29,-7,30,'#210f2d','#280e2a','#4e1336','#891341'));
+  fill('M4 -24 C20 -25 5 13 -5 15 C-16 9 -10 -17 4 -24Z','#250e2b',.56);
+  glow(-6,20,12,10,'#ff4d77',.54);
+  brush([[-14,9],[-15,30],[-4,33],[8,14]],1.4,'#ff8d9a',.95);
+  ctx.restore();
+  ctx.restore()
+ }
+ function shine(){
+  ctx.save();toIris();ctx.clip(fullRim);
+  const a=225+36*L-dx*.32,b=140+9*L**2-dy*.39;
+  if(right){
+   glow(a-39,b,15,19,'#ffdeed',.55);oval(a-39,b,5.9,6.4,'#fff9fe',.98,.14)
+  }
+  glow(a,b,23,26,'#ffd0de',.69);
+  oval(a,b,6.2,8,'#fffafb',.98,.25);oval(a+.3,b+.9,5.5,6.5,'#ffffff',.97,.23);
+  oval(a+8.4,b+5.3,1.65,2,'#ffe8ef',.96,.3);
+  oval(a-11.4,b-2.2,1.4,1.8,'#ffa7c9',.9);
+  if(!right){
+  glow(164.5+8*L,179,13,15,'#ffc6d8',.71);
+  oval(164.5+8*L,179,2.4,3.4,'#ffdfed',.87,.44);
+  oval(282+9*L,154+9*L,5,2.1,'#ffb4d3',.54,-.18);
+  oval(274+9*L,157+9*L,1.7,1.2,'#ffdeb9',.71);
+  }
+  ctx.restore()
+ }
+
+ if(o>0){
+  ctx.save();ctx.clip(aperture);
+  ctx.fillStyle=grad(...(right?[664,206,650,315]:[230,115,220,223]),'#c291ad','#f1dce4','#fff7f3','#fffefd','#fffdf9');
+  ctx.fillRect(58,12,812,360);
+  if(right){
+   glow(677,320,50,51,'#ffffff');glow(754,236,42,65,'#b35d76',.6,.38);
+   // 上睑在眼白上投下的斜向暗部随开度一起收窄。
+   const shadow=transform(up,(x,y)=>[x,y+(31+(x-669)*.25)*o]);
+   shade(band(up,shadow),grad(640,227,746,253,'#94456f55','#9829626b','#83295e46'),.94);
+   glow(567,252,15,31,'#ffae94',.56,.18)
+  }else{
+  glow(299,202,54,63,'#ffffff');glow(120,133,35,79,'#b35d76',.64,-.12);
+  glow(352,177,19,37,'#ffb299',.59,.23);
+  }
+  if(iris)drawIris();
+  if(ink){
+    if(!right)shade(band(up,push(up,38)),'#6a3157',.144);
+    shade(band(up,push(up,15)),'#391430',right?.056:.127);
+    ribbon(up,[.4,22,21,21,21,25,15,.2],'#411533',.14,2)
+  }
+  if(iris&&glint)shine();ctx.restore()
+ }
+
+if(right){
+
+  if(ink){
+   // 眼白下侧逐渐隐入肤色，保留内侧两段与外眼角的收笔。
+   ribbon(low,[1,1.4,1.8,2.5,.22,1.15,3.2,3.5],grad(561,280,741,289,'#d74064','#bb274e',[.39,'#bc2446'],[.53,'#e2617412'],[.69,'#de556539'],'#a1294e'),.84*fade);
+   const foot=parts(low);
+   brush(foot[1],3.9,'#9a143f',.78*fade,0,.86,.56,-.2);
+   brush(foot[2],3.2,'#bd2547',.86*fade,.2,1,.69,.1);
+   let [ox,oy]=low[3].slice(-2);
+   brush([[ox-19*o,oy-5*o],[ox-5*o,oy-4.5*o],[ox+3*o,oy+1.6*o],[ox+7.6*o,oy+9.5*o]],t=>5-2*t,'#aa1d47',.85*o,0,1,.68);
+   brush(foot[4],2.8,'#ba2744',.65*fade,.46,1,.55,1.7);
+   shade(lashPath,grad(566,225,841,236,'#71142e','#290c21','#150a19','#100918','#180b1c','#350f25'));
+   ribbon(up,[0,2,3,3.1,3,2.7,1.8,2.1],grad(572,248,745,230,'#84183c','#110817','#14091c'),.95,-.8);
+   const fp=parts(fringe);
+   brush(fp[0],1.95,'#491129',.87,.03,.97,.6,0);
+   brush(fp[11],1.5,'#331128',.89,.02,1,.6,.1);
+   brush(fp[12],2.4,'#51102a',.95,.1,1,.68,-.1);
+   ctx.save();ctx.clip(lashPath);
+   ribbon(up,[0,6,6,4,8,8,7,3],'#0d0715',.76,-2);
+   ctx.restore()
+  }
+}else{
+ if(ink){
+  // 下眼睑鼻侧在原画中淡出，保留几何裁切，避免画成一圈重描边。
+  ribbon(low,[4,2.2,2.7,3.1,1,0,.52,0],grad(122,115,206,245,'#7e224a','#c33a60','#e06a71','#f38480'),.64*fade);
+  ribbon(low,[0,0,0,1.5,1.75,.45,0,0],'#fff5e5',.75*fade,1.5);
+  const [tx,ty]=low[3].slice(-2);
+  brush([[tx-13,ty-7],[tx-10,ty-2],[tx-4,ty-1],[tx,ty-4]],2.5,'#a73356',.66*fade);
+  shade(lashPath,grad(56,70,348,137,'#381127','#170d1d','#110b19','#190b1d','#290d20','#611128'));
+  ribbon(up,[2.5,1.8,2.7,3.5,3.2,2.6,2,.15],grad(140,115,350,168,'#190c1d','#14091a','#561029'),.86,-.72);
+  const edge=parts(fringe);
+  brush(edge[0],2.1,'#a02644',.78,.2,1,.6,-1.4);
+  brush(edge[2],1.4,'#7c1540',.72,.1,1,.7,1.6);
+  brush(edge[8],1.9,'#361023',.94,.03,.98,.5,-.05);
+  brush(edge[9],1.9,'#421025',.93,0,1,.64,-.12);
+  ctx.save();ctx.clip(lashPath);
+  ribbon(up,[4,8,7,6.3,4,7,6,0],'#160b24',.48,-2);
+  ctx.restore()
+ }
+
+}
+
+  if(debug){
+   const guide=(rows,c)=>{line(path(rows),2.2,'#fffef8',.76);line(path(rows),1.1,c);
+    for(const pt of rows){const [x,y]=pt.slice(-2);oval(x,y,2.3,2.3,'#fff');oval(x,y,1.4,1.4,c)}
+   };
+   guide(up,'#157b78');guide(low,'#157b78');guide(fringe,'#7143c6');
+   if(o>0){ctx.save();ctx.clip(aperture);toIris();guide(rim,'#bc2853');ctx.restore()}
+  }
+ }
+ ctx.save();ctx.translate(453.2,183.35);ctx.scale(.1776,.1776);
+ eye(eyes[0]);eye(eyes[1]);ctx.restore();
+}
+return {draw}
+})();
+
+</script>
+<script>
+// 画面坐标沿用立绘。每个节点为 x、y、半宽。最后一个无宽度的点是收梢。
+// 层次、底色、易弯程度、引导线彼此独立。0 在肩后，1 在脸后，2 鬓发，3 刘海，4 头顶。
+const Locks = (() => {
+const styles={
+  deep:['#411838','#672453','#913764','#b84672','#db587e'],
+  plum:['#64204e','#8f2b5d','#b34171','#d65880','#f47d91'],
+  berry:['#7b2248','#a12a59','#dc4a72','#f97583','#ffac9f'],
+  pink:['#8e2651','#cc4169','#f26b7d','#ff9390','#ffbb9f'],
+  rose:['#a23551','#d94b6d','#f87b84','#ff9c91','#ffcfaf'],
+  sun:['#a83353','#da4466','#fa7780','#ff9892','#ffeabf']
+};
+const make=()=>{
+ let a=[];
+ function add(layer,id,pal,flex,pts,group='',gloss=false){
+   if(layer>=2||pts[0][2]<=6)pts[0][2]=0;
+   a.push({layer,id,pal,flex,points:pts,group,gloss,index:a.length})
+ }
+ // 颈后底层的暗部与透光的空隙。
+ add(0,'后颈左','deep',.35,[[456,106,15],[433,169,35],[420,238,35],[429,278,21],[458,307,0]]);
+ add(0,'后颈中','plum',.28,[[496,137,17],[482,209,39],[474,262,34],[461,291,0]]);
+ add(0,'后颈右','deep',.38,[[573,124,15],[604,179,23],[610,237,34],[598,282,25],[572,308,0]]);
+ add(0,'左后卷','plum',.95,[[422,149,8],[400,185,12],[384,212,8],[366,232,4],[364,245,2],[371,253,1.2],[382,252,0]]);
+ add(0,'后发左','berry',1.07,[[425,163,4],[395,211,13],[370,263,9],[368,294,6],[353,327,4],[338,334,2],[325,328,0]]);
+ add(0,'后发左细','plum',1.21,[[400,208,1],[390,260,3.7],[363,315,3.8],[346,346,2],[349,361,0]]);
+ add(0,'后发右','plum',.70,[[579,141,7],[607,195,15],[619,251,13],[630,282,7],[644,294,0]]);
+ add(0,'透光右','berry',1.07,[[621,192,6],[632,222,6],[645,254,3.6],[643,264,1.5],[635,269,0]]);
+ // 中层，长侧发悬在肩上。
+ add(1,'后发阴影左','plum',.56,[[448,149,8],[428,202,22],[420,247,15],[425,285,8],[443,309,0]]);
+ add(1,'后发尖左','deep',.55,[[449,162,7],[434,199,17],[432,253,13],[445,293,0]]);
+ add(1,'后发尖右','plum',.48,[[580,166,16],[560,233,32],[551,268,21],[542,305,6],[550,321,0]]);
+ add(1,'右侧小卷','berry',.9,[[616,160,5],[630,200,11],[623,243,8],[629,266,6],[644,277,2.5],[658,274,0]]);
+ add(1,'左侧暗卷','berry',1,[[433,136,7],[408,193,15],[404,240,10],[382,278,3],[383,297,0]]);
+ add(1,'左耳小弧','berry',.79,[[441,100,4],[412,127,8],[387,150,6],[374,171,2.5],[373,188,0]]);
+ add(1,'左鬓底','berry',.56,[[443,95,5],[420,128,17],[400,176,21],[390,207,9],[369,224,0]]);
+ add(1,'左侧背光','plum',.56,[[456,114,12],[419,166,22],[415,210,17],[413,251,11],[420,269,0]]);
+ add(1,'左侧外翻','pink',.96,[[454,108,6],[415,164,21],[386,190,14],[363,198,9],[346,192,4],[339,181,0]]);
+ add(1,'左上翘','pink',.79,[[455,85,3],[430,99,11],[409,123,11],[389,142,7],[369,148,4],[358,138,0]]);
+ add(1,'左侧大卷','pink',1.08,[[414,164,4],[410,209,18],[398,242,16],[379,267,9],[355,281,3.5],[352,298,6.8],[360,314,5],[374,323,3],[385,318,0]]);
+ add(1,'左侧碎发','rose',1.1,[[404,215,0],[389,245,3],[368,265,2],[352,263,0]]);
+ add(1,'右侧外翻','pink',.83,[[594,104,5],[615,142,18],[626,185,15],[639,217,11],[655,232,8],[672,235,4],[682,228,0]]);
+ add(1,'右上翘','rose',.78,[[588,99,2],[610,117,9],[630,138,11],[649,153,7],[664,155,4],[674,146,0]]);
+ add(1,'右侧游丝','pink',1.12,[[620,139,2],[642,167,3],[658,193,2],[660,209,1.2],[651,222,0]]);
+ add(1,'左肩长鬓','pink',.92,[[461,159,7],[446,218,14],[455,276,13],[469,318,11],[474,350,8],[470,371,5],[457,380,2],[449,376,0]]);
+ add(1,'左肩小卷','berry',1.04,[[450,227,4],[454,268,6],[449,302,3],[437,314,1],[427,315,0]]);
+ add(1,'左肩发丝','rose',1.06,[[450,243,1],[461,295,3],[482,332,2.6],[487,349,1],[484,358,0]]);
+ add(1,'右肩长鬓','pink',.97,[[597,180,7],[591,227,13],[580,272,14],[574,309,10],[582,330,8],[599,346,5],[606,362,4],[604,378,2],[594,386,0]]);
+ add(1,'右肩小卷','berry',1.14,[[590,213,4],[569,282,7],[565,320,3],[570,340,0]]);
+ add(1,'右肩碎发','pink',1.2,[[586,239,3],[582,286,4],[583,319,2],[593,336,2],[606,340,1],[613,336,0]]);
+ // 贴脸的两侧发片
+ add(2,'左鬓外沿','pink',.5,[[535,90,6],[480,114,26],[450,159,21],[439,191,11],[431,217,8],[416,236,4],[402,239,0]],'L',true);
+ add(2,'左耳前','rose',.49,[[530,88,5],[477,117,21],[453,156,16],[444,211,16],[449,246,12],[466,273,8],[482,282,3],[489,281,0]],'L',true);
+ add(2,'左鬓下梢','pink',.8,[[452,176,2],[442,217,4],[437,245,2],[437,268,1],[444,294,0]],'L');
+ add(2,'左颊','pink',.33,[[532,101,4],[488,126,18],[464,163,16],[458,206,13],[465,229,8],[478,243,4],[493,247,0]],'L',true);
+ add(2,'右颊','pink',.34,[[569,100,5],[601,135,21],[610,167,17],[606,208,14],[594,237,9],[578,252,4],[567,255,0]],'R',true);
+ add(2,'右耳前','rose',.41,[[564,92,2],[601,110,17],[622,150,17],[625,187,14],[616,236,14],[602,264,12],[580,284,7],[558,290,0]],'R',true);
+ add(2,'右鬓碎发','pink',.7,[[628,179,3],[626,219,3.6],[620,257,2],[613,280,0]],'R');
+ add(2,'右鬓外沿','rose',.72,[[625,157,2],[628,194,6],[633,222,5],[645,239,0]],'R');
+ // 额发从发旋向鼻梁铺下，多片交错，形成层次。
+ add(3,'左分缝','pink',.28,[[562,96,3],[525,93,12],[488,111,22],[464,139,17],[445,169,13],[423,183,7],[402,185,4],[387,181,0]],'L',true);
+ add(3,'左刘海','rose',.20,[[561,98,2],[531,100,12],[504,117,20],[488,147,16],[478,176,11],[471,196,0]],'',true);
+ add(3,'左刘海内','pink',.26,[[557,97,2],[535,109,15],[523,135,11],[506,165,9],[489,184,5],[475,193,0]],'',true);
+ add(3,'右刘海','pink',.26,[[567,101,2],[584,117,12],[595,152,13],[595,184,9],[593,209,5],[591,220,0]],'R',true);
+ add(3,'碎刘海左','pink',.40,[[546,118,4],[527,150,8],[521,182,6],[520,207,4],[523,224,0]],'',true);
+ add(3,'碎刘海右','pink',.36,[[569,106,3],[579,139,9],[577,175,12],[568,201,8],[555,219,4],[545,233,0]],'',true);
+ add(3,'正中刘海','sun',.32,[[563,99,2],[552,111,15],[545,136,24],[541,168,21],[540,194,16],[537,213,10],[533,223,6],[522,232,0]],'',true);
+ add(3,'刘海尖','rose',.51,[[540,166,1],[533,194,2.6],[532,210,2.4],[525,224,1.4],[516,229,0]]);
+ add(3,'刘海细梢','pink',.54,[[557,176,0],[550,200,2.4],[549,218,1.9],[547,228,.65],[544,233,0]]);
+ // 这两缕从正中刘海内部抽出，控制点坐标只描述初始画法。
+ for(const lock of a)if(lock.id==='刘海尖'||lock.id==='刘海细梢')lock.host='正中刘海';
+ // 头顶的反卷和内侧小勾。
+ add(4,'呆毛','sun',1.18,[[562,98,0],[583,85,4],[592,64,8.6],[589,46,9],[577,36.5,5],[563,40,4.5],[552,54,2],[550,69,0]],'A');
+ add(1,'左耳发丝','pink',1.12,[[422,168,0],[398,201,1.5],[392,229,.87],[386,257,0]]);
+ add(1,'左肩游丝','pink',1.21,[[410,206,0],[405,241,1.34],[402,286,1.05],[408,302,.76],[421,309,0]]);
+ add(1,'左前游丝','rose',1.16,[[458,265,0],[465,300,1.25],[464,342,1.1],[457,354,.7],[446,361,0]]);
+ add(1,'右前游丝','rose',1.15,[[594,211,0],[590,269,1.1],[564,300,1.5],[562,333,0]]);
+ add(1,'左侧细卷','pink',1.29,[[393,232,0],[375,254,.85],[358,285,1.2],[369,333,.72],[372,347,0]]);
+ add(2,'右耳发丝','pink',.85,[[622,184,0],[624,201,1],[616,263,1.15],[602,286,0]],'R');
+ add(2,'左颊细丝','rose',.66,[[451,208,0],[456,248,.87],[474,279,.65],[491,285,0]],'L');
+ // 从母束靠近外缘的若干点取样，按当地法向生成一组具有独立弹性的伴生细发。
+ const seeds=['左鬓外沿','后发左','右侧外翻','左肩长鬓','右肩长鬓','左侧大卷','左耳前','右耳前','后发右','左侧外翻','右上翘','左上翘','左颊','右颊','右侧小卷','左肩小卷','右肩小卷','左后卷'];
+ seeds.forEach((name,j)=>{
+   const s=a.find(v=>v.id===name),p=s.points,n=p.length-1;
+   const side=(j%3===1?-1:1),lateral=2.8+Math.sin(5.172*j)*2.1;
+   const pts=p.map(([x,y,w],i)=>{
+     const u=i/n,A=p[Math.max(0,i-1)],B=p[Math.min(n,i+1)],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);
+     const offset=(w*.77+lateral*Math.sin(u*3.14)+u*u*3)*side;
+     return [x+dy/len*offset,y-dx/len*offset,Math.sin(Math.PI*u)*(.43+.27*Math.sin(j*.3+i))]
+   });
+   add(s.layer,name+'·伴生',s.pal,s.flex*(1.14+.13*Math.sin(j)),pts,s.group);
+   a.at(-1).satellite=j+1
+ });
+ return a;
+};
+return {make,styles}
+})();
+
+</script>
+<script>
+// 角度弹簧链。将每段的长度和初始方向作为静止形态保存，逐步积分角偏移。
+// 局部坐标以头部为基准，力包含头部运动的反向惯性、风阻与相对静止姿态的重力变化。
+const HairMotion=(()=>{
+const {sin,cos,hypot,atan2,exp,PI}=Math;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+const dt=1/120;
+function spline(a,b,c,d,t){
+ return b+t*.5*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*(b-c)+d-a)))
+}
+function resample(controls){
+ const raw=[controls[0]],arc=[0];
+ for(let i=0;i<controls.length-1;i++){
+  let A=controls[Math.max(i-1,0)],B=controls[i],C=controls[i+1],D=controls[Math.min(i+2,controls.length-1)];
+  for(let j=1;j<=10;j++){
+   const p=B.map((x,k)=>spline(A[k],x,C[k],D[k],j/10)),q=raw.at(-1);
+   arc.push(arc.at(-1)+hypot(p[0]-q[0],p[1]-q[1]));raw.push(p)
+  }
+ }
+ const len=arc.at(-1),n=Math.max(13,Math.ceil(len/9));
+ let arr=[],k=1;
+ for(let i=0;i<=n;i++){
+   let distance=i/n*len;while(k<arc.length-1 && arc[k]<distance)k++;
+   let [x,y,w]=raw[k-1].map((v,j)=>mix(v,raw[k][j],(distance-arc[k-1])/(arc[k]-arc[k-1])));
+   let q=arr[i-1];arr.push({x,y,x0:x,y0:y,w:Math.max(0,w),u:i/n,angle:i?atan2(y-q.y,x-q.x):0,
+      len:i?hypot(x-q.x,y-q.y):0,d:0,v:0,ax:0})
+ }
+ return {arr,len}
+}
+// 用静止造型挑选接点，仅在创建时执行。保存所在段、段内比例和横向偏移。
+// 后续读取同一段的动态位置与切向，禁止按当前距离跳到相邻发片。
+function closest(rail,x,y){
+ let best;
+ for(let j=1;j<rail.length;j++){
+  const p=rail[j-1],q=rail[j],dx=q.x0-p.x0,dy=q.y0-p.y0;
+  const t=clamp(((x-p.x0)*dx+(y-p.y0)*dy)/(q.len*q.len));
+  const rx=x-mix(p.x0,q.x0,t),ry=y-mix(p.y0,q.y0,t),dist=hypot(rx,ry);
+  if(!best||best.dist>dist)best={j,t,rx,ry,dist}
+ }
+ return best
+}
+function bind(parent,child){
+ const a=parent.arr,b=child.arr,root=closest(a,b[0].x0,b[0].y0);
+ if(root.dist>mix(a[root.j-1].w,a[root.j].w,root.t))throw Error('接点超出发束 '+child.id);
+ const samples=b.map((p,i)=>{
+   if(!i)return root.j;
+   const prev=b[i-1],q=closest(a,(prev.x0+p.x0)/2,(prev.y0+p.y0)/2);
+   return clamp(q.j-1+q.t+.5,root.j,a.length-1)
+ });
+ child.anchor={index:parent.index,...root,samples}
+}
+// 发丝以主束的材料坐标为基准，随主束弯曲。根的约束是精确的，末端仍能有少量相对回摆。
+function follow(st,child,rest=false){
+ const {index,j,t,rx,ry,samples}=child.anchor,rail=st.locks[index].arr,b=child.arr;
+ const X=rest?'x0':'x',Y=rest?'y0':'y',q=rail[j],p=rail[j-1];
+ const rotation=r=>r.angle-(r.orig??r.angle)+(rest?0:r.d);
+ const theta=rotation(q),c=cos(theta),s=sin(theta);
+ b[0][X]=mix(p[X],q[X],t)+rx*c-ry*s;
+ b[0][Y]=mix(p[Y],q[Y],t)+rx*s+ry*c;
+ for(let i=1;i<b.length;i++){
+   const m=samples[i],k=Math.floor(m),turn=mix(rotation(rail[k]),rotation(rail[Math.ceil(m)]),m-k);
+   const curl=b[i].angle-(b[i].orig??b[i].angle);
+   const rel=(rest?0:b[i].d*.24)+curl*.26;
+   const phi=(b[i].orig??b[i].angle)+turn+rel*b[i].u;
+   b[i][X]=b[i-1][X]+b[i].len*cos(phi);
+   b[i][Y]=b[i-1][Y]+b[i].len*sin(phi)
+ }
+}
+// 在初稿中搜索同层、近似平行并在一定长度内贴近的发束。
+// 每对只取一处约束，避免节点数高的发束被重复加力。小游丝与母束附属发梢不参加。
+function neighbourhood(locks){
+ const links=[],eligible=locks.filter(l=>!l.anchor&&!l.satellite&&l.layer>0&&l.layer<4);
+ for(const A of eligible)for(const B of eligible){
+   if(A.index>=B.index||A.layer!==B.layer)continue;
+   const a=A.arr,b=B.arr;
+   let best=null,hits=0;
+   for(let i=2;i<a.length;i++){
+     let p=a[i];if(p.u<.34||p.u>.9||p.w<1.5)continue;
+     let found=false;
+     for(let j=2;j<b.length;j++){
+       const q=b[j];if(q.u<.34||q.u>.9||q.w<1.5)continue;
+       const align=cos(p.angle-q.angle);
+       if(align<.73)continue;
+       let radius=p.w+q.w,dist=hypot(p.x0-q.x0,p.y0-q.y0);
+       if(dist>radius+5.5)continue;
+       const quality=(1-dist/(radius+8))*.63+.37*align+.35*(p.u+q.u)-.22*Math.abs(p.u-q.u);
+       found=true;
+       if(!best||quality>best.quality)best={a:A.index,b:B.index,i,j,quality,radius,dist};
+     }
+     if(found)hits++
+   }
+   if(hits>=2&&best.quality>.98){
+     const p=a[best.i],q=b[best.j];
+     const limit=clamp(10+.44*best.radius+.056*Math.min(p.u*A.len,q.u*B.len),14,34);
+     links.push({...best,limit,open:false,weight:1,strain:0})
+   }
+ }
+ return links
+}
+// 先在同一个时刻计算两端的牵引，再统一更新各束，避免遍历顺序决定受力。
+// 沿发流方向允许滑动，横向形变和速度差共同传力。
+// 扯开后必须回到较小的距离才逐渐接合，避免在阈值附近反复跳动。
+function couple(st,mod){
+ const power=clamp(mod.coupling??1,0,1.5),release=clamp(mod.release??1,.5,1.5);
+ for(const l of st.locks)for(const p of l.arr){p.pull=0;p.load=0}
+ function pull(l,k,dx,dy,other,w){
+   if(st.grab?.index===l.index)return;
+   const center=l.arr[k],lever=Math.max(40,center.u*l.len);
+   const beta=center.angle+center.d*.5;
+   const drift=(-sin(beta)*dx+cos(beta)*dy)/lever;
+   const diff=other.d-center.d,rate=other.v-center.v;
+   const response=clamp(2.65*drift+.62*diff+clamp(.026*rate,-.17,.17),-.85,.85);
+   for(let j=1;j<l.arr.length;j++){
+     const p=l.arr[j],u=j/k,fade=clamp(u*2.6)*clamp(1-(u-1)*1.65);
+     if(st.modern?j<=(l.fixed||0):p.u<(l.group==='L'?.28:l.group==='R'?.49:0))continue;
+     p.pull+=fade*w*response;p.load+=w*fade
+   }
+ }
+ for(const e of st.links){
+   const a=st.locks[e.a],b=st.locks[e.b],p=a.arr[e.i],q=b.arr[e.j];
+   const dx=(q.x-q.x0)-(p.x-p.x0),dy=(q.y-q.y0)-(p.y-p.y0);
+   const theta=p.angle+p.d*.5;
+   const slide=cos(theta)*dx+sin(theta)*dy,across=-sin(theta)*dx+cos(theta)*dy;
+   const strain=e.strain=hypot(.55*slide,across)/(e.limit*release);
+   if(strain>1)e.open=true;
+   else if(strain<.46)e.open=false;
+   const target=e.open?0:1-.37*clamp((strain-.68)/.32);
+   e.weight+=(target-e.weight)*(1-exp(-dt*(e.open?39:16)));
+   const w=power*e.weight;
+   if(w<1e-5)continue;
+   pull(a,e.i,dx,dy,q,w);pull(b,e.j,-dx,-dy,p,w);
+ }
+}
+// 发夹按在原画坐标上，夹臂可同时跨几束。用夹臂的落点找最近的材料截面，
+// 编号只在初始化时解析，之后绝不在运动中改绑另一根头发。
+function makePins(st){
+ const make=(id,x,y,list)=>{
+   const grips=[];
+   for(const [name,u=x,v=y] of list){
+     const l=st.locks.find(f=>f.id===name),r=closest(l.arr,u,v);
+     const j=Math.max(1,r.j-(r.t<.5?1:0));
+     grips.push({l,j});
+     const fine=st.locks.find(f=>f.id===name+'·伴生');
+     if(fine)grips.push({l:fine,j:Math.round(j*(fine.arr.length-1)/(l.arr.length-1))});
+   }
+   for(const {l,j} of grips)l.curlStart=Math.max(l.curlStart||0,j);
+   return {id,x,y,grips,closed:true,strength:1}
+ };
+ st.pins=[
+  make('cross',435,129,[['左侧外翻'],['左侧背光'],['左鬓底'],['左上翘',420,109],['左鬓外沿',449,145],['左分缝',454,145]]),
+  make('heart',624,184,[['右耳前'],['右鬓外沿'],['右颊',613,184],['右侧外翻'],['右侧小卷']]),
+  make('pin',460,214,[['左颊'],['左耳前',452,212],['左肩长鬓',452,212]])
+ ];
+ st.mark=st.locks.find(l=>l.id==='左刘海内');
+ st.markPoint=closest(st.mark.arr,491,174);
+ setPins(st,{},true)
+}
+// 扣回时在 0.2 秒内平滑收回每节偏角；完全夹紧后有严格的位置约束。
+// 松开只释放约束，保留当前姿态和远端速度。
+function setPins(st,mod,instant=false){
+ if(!st.modern)return;
+ for(const clip of st.pins){
+   const closed=mod[clip.id]!==false;
+   if(closed&&!clip.closed){
+     for(const {l,j} of clip.grips)for(let i=1;i<=j;i++)l.arr[i].closing=l.arr[i].d;
+   }
+   clip.closed=closed;
+   clip.strength=!closed?0:instant?1:Math.min(1,clip.strength+dt*5+1e-12);
+   for(const {l,j} of clip.grips){
+      l.fixed=closed?j:0;l.tight=clip.strength
+   }
+ }
+ if((mod.meet===false||mod.coupling===0)&&st.encounters.length)resetContacts(st)
+}
+function resetContacts(st){
+ for(const l of st.live)for(const p of l.arr){p.px=p.x;p.py=p.y}
+ for(const pair of st.candidates)pair.e=null;
+ st.encounters.length=0
+}
+function arm(st){
+ const mask=new Set(st.links.map(e=>e.a*1000+e.b));
+ const live=st.locks.filter(l=>l.layer>=1&&l.layer<=3&&!l.satellite&&!l.anchor);
+ st.live=live;st.candidates=[];
+ for(let l of live){
+    l.start=Math.max(2,Math.ceil((l.arr.length-1)*.39));
+    for(const p of l.arr){p.px=p.x;p.py=p.y}
+    for(let b of live)if(b.index>l.index&&b.layer===l.layer&&!mask.has(1000*l.index+b.index)){
+      st.candidates.push({A:l,B:b,e:null})
+    }
+ }
+ st.encounters=[];
+}
+// 先按同层发束的动态包围盒筛选，再把一条导轨上的样点投影到另一条的线段。
+// 只检查中后段。落在同一固定点或静止画稿内本来就重合的截面不触发相遇。
+function bounds(l){
+ let x0=1e4,y0=1e4,x1=-1e4,y1=-1e4;
+ l.first=Math.max(l.start,(l.fixed||0)+1);
+ for(let i=l.first-1;i<l.arr.length;i++){
+   const p=l.arr[i],r=.78*p.w+4;
+   x0=Math.min(x0,p.x-r);x1=Math.max(x1,p.x+r);y0=Math.min(y0,p.y-r);y1=Math.max(y1,p.y+r);
+   if(i){p.tx=(p.x-l.arr[i-1].x)/p.len;p.ty=(p.y-l.arr[i-1].y)/p.len}
+ }
+ l.x0=x0;l.x1=x1;l.y0=y0;l.y1=y1
+}
+function sample(A,B,e,margin){
+ if(A.x1<B.x0||B.x1<A.x0||A.y1<B.y0||B.y1<A.y0)return;
+ let best,low=1e6;
+ for(let i=A.first;i<A.arr.length-1;i++){
+   const p=A.arr[i];
+   if(p.w<.65)continue;
+   const pad=p.w+4;
+   if(p.x+pad<B.x0||p.x-pad>B.x1||p.y+pad<B.y0||p.y-pad>B.y1)continue;
+   if(e&&Math.abs(i-e.i)>2)continue;
+   for(let j=B.first;j<B.arr.length;j++){
+     const z=B.arr[j-1],q=B.arr[j];
+     const align=p.tx*q.tx+p.ty*q.ty;
+     if(align<(e?.46:.64))continue;
+     const t=clamp(((p.x-z.x)*q.tx+(p.y-z.y)*q.ty)/q.len);
+     const k=j-1+t;
+     if(e&&Math.abs(k-e.k)>2.45)continue;
+     const w=mix(z.w,q.w,t);
+     if(w<.65)continue;
+     const x=mix(z.x,q.x,t),y=mix(z.y,q.y,t);
+     const dx=x-p.x,dy=y-p.y,d2=dx*dx+dy*dy;
+     const radius=.74*(p.w+w)+1.2;
+     if(d2>(radius+margin)**2)continue;
+     const rx=mix(z.x0,q.x0,t)-p.x0,ry=mix(z.y0,q.y0,t)-p.y0;
+     if(rx*rx+ry*ry<(radius+6.5)**2)continue;
+     const score=Math.sqrt(d2)-radius+3*(1-align)+(e?1.5*(Math.abs(i-e.i)+Math.abs(k-e.k)):0);
+     if(score>=low)continue;
+     const vx=((x-mix(z.px,q.px,t))-(p.x-p.px))/dt;
+     const vy=((y-mix(z.py,q.py,t))-(p.y-p.py))/dt;
+     low=score;
+     best={i,k,j,t,x,y,vx,vy,tx:q.tx,ty:q.ty,gap:Math.sqrt(d2)-radius}
+   }
+ }
+ return best
+}
+// 接触响应作用在夹点以外的自由长度上。两边等量反向输入，同一轮统一积分。
+function brush(st,l,k,dx,dy,weight){
+ if(st.grab?.index===l.index)return;
+ const base=l.fixed||0,reach=Math.max(20,(k-base)*l.len/(l.arr.length-1));
+ for(let j=base+1;j<l.arr.length;j++){
+   const p=l.arr[j],u=(j-base)/Math.max(1,k-base),fade=clamp(u*2.8)*clamp(1-(u-1)*2.3);
+   if(fade<=0)continue;
+   const turn=clamp((-sin(p.angle+p.d)*dx+cos(p.angle+p.d)*dy)/reach,-.64,.64);
+   p.pull+=fade*weight*turn;p.load+=fade*weight
+ }
+}
+function encounter(st,mod){
+ const power=mod.meet===false?0:clamp(mod.coupling??1,0,1.5);
+ const margin=clamp(mod.release??1,.5,1.5)*3.8;
+ const out=st.encounters;out.length=0;
+ if(power)for(const l of st.live)bounds(l);
+ for(const pair of st.candidates){
+   const {A,B}=pair;
+   let e=pair.e;
+   const h=power&&sample(A,B,e,e?margin:0);
+   if(!h){pair.e=null;continue}
+   if(!e)e=pair.e={a:A.index,b:B.index,age:0,slide:0,phase:'touch',dx:0,dy:0};
+   Object.assign(e,h);e.age+=dt;
+   // 使用同一材料点前后两帧的相对位移。重新选段不会虚增滑移量。
+   const slip=h.vx*h.tx+h.vy*h.ty,normal=-h.vx*h.ty+h.vy*h.tx;
+   e.slide+=Math.abs(slip)*dt;
+   e.phase=e.age>.095?'gather':'touch';
+   const size=clamp(1-h.gap/margin)*clamp(e.age/.075);
+   // 短期保留横向剪切；切向超过限度即滑动，不会将两束永久焊接。
+   const transverse=clamp((-e.dx*h.ty+e.dy*h.tx)*.984+dt*normal,-13,13);
+   const along=clamp((e.dx*h.tx+e.dy*h.ty)*.94+dt*slip,-3,3);
+   e.dx=along*h.tx-transverse*h.ty;e.dy=along*h.ty+transverse*h.tx;
+   const n=transverse*2.6+clamp(normal*.067,-17,17),u=along*1.45+clamp(slip*.021,-5,5);
+   const dx=u*h.tx-n*h.ty,dy=u*h.ty+n*h.tx;
+   if(e.age>=2*dt){
+     out.push(e);
+     brush(st,A,e.i,dx,dy,power*size);brush(st,B,e.k,-dx,-dy,power*size)
+   }
+ }
+ for(const l of st.live)for(const p of l.arr){p.px=p.x;p.py=p.y}
+}
+
+
+function create(interact=true,modern=interact){
+ let locks=Locks.make().map(s=>({...s,...resample(s.points)}));
+ const followers=locks.filter(l=>l.host);
+ for(const l of followers)bind(locks.find(p=>p.id===l.host),l);
+ const st={modern,locks,followers,links:interact?neighbourhood(locks):[],visible:11,time:0,head:{x:0,y:0,r:0},omega:0,ax:0,ay:0,spin:0,wind:0,grab:null}
+ if(modern){arm(st);makePins(st)}
+ return st
+}
+// 只改远端的本征曲率，不改变段长。每次从初稿开始，拖来拖去不会累计误差。
+function setCurl(st,ratio=1){
+ if(st.reference)setCurl(st.reference,ratio);
+ for(const strand of st.locks){
+   const a=strand.arr,n=a.length-1,anchor=Math.max(strand.curlStart||0,Math.floor(n*(strand.group==='A'?.38:.56)));
+   let dtan=0;
+   for(let j=1;j<=n;j++){
+     const p=a[j],q=a[j-1];
+     if(p.orig==null){p.orig=p.angle;p.ox=p.x0;p.oy=p.y0}
+     if(j>anchor){
+       const diff=p.orig-q.orig;
+       dtan+=atan2(sin(diff),cos(diff))*Math.min(1,(j-anchor)/3)
+     }
+     const delta=clamp((ratio-1)*dtan,-.92,.92);
+     p.angle=p.orig+delta;
+     p.x0=ratio===1?p.ox:q.x0+p.len*cos(p.angle);
+     p.y0=ratio===1?p.oy:q.y0+p.len*sin(p.angle);
+     p.x=q.x+p.len*cos(p.angle+p.d);p.y=q.y+p.len*sin(p.angle+p.d)
+   }
+ }
+ for(const l of st.followers){follow(st,l,true);follow(st,l)}
+ if(st.modern)resetContacts(st)
+}
+function step(st,head,wind,mod={}){
+ const {bend=1,drag=1,gravity=1}=mod;
+ const {x,y,r}=head;
+ const last=st.head, t=st.time+=dt;
+ const av=(r-last.r)/dt, vx=(x-last.x)/dt,vy=(y-last.y)/dt;
+ let ax=clamp((vx-(st.vx||0))/dt,-1600,1600),ay=clamp((vy-(st.vy||0))/dt,-1600,1600),alpha=clamp((av-st.omega)/dt,-17,17);
+ st.ax=mix(st.ax,ax,.25);st.ay=mix(st.ay,ay,.25);st.spin=mix(st.spin,alpha,.25);
+ st.vx=vx;st.vy=vy;st.omega=av;st.head=head;st.wind=wind;
+ if(st.modern)setPins(st,mod);
+ if(st.links.length)couple(st,mod);
+ if(st.modern)encounter(st,mod);
+ const gX=sin(r)*gravity,gY=cos(r)*gravity-1;
+ for(const strand of st.locks){
+   const a=strand.arr,n=a.length-1;
+   let flex=strand.flex, tempo=clamp(17*Math.sqrt(142/strand.len)/Math.sqrt(flex),10,36)*Math.sqrt(bend);
+   const noise=.97+.13*sin(t*3.5-strand.index*.56)+.087*sin(t*6.7+strand.index*1.1);
+   const layer=strand.layer,core=layer===3?.52:layer===2?.63:1;
+   const fixed=strand.fixed||0,pinned=st.modern?fixed/n:strand.group==='L'?.28:strand.group==='R'?.49:0;
+   let grab=st.grab;
+   for(let j=1;j<=n;j++){
+     const p=a[j],prev=a[j-1],u=p.u,q=Math.max(0,(u-pinned)/(1-pinned));
+     if(j<=fixed){p.ax=0;continue}
+     const m=q*q*(3-2*q),xx=p.x0-508,yy=p.y0-277;
+     let inertiaX=clamp((st.spin*yy-st.ax)/1250,-1.25,1.25),inertiaY=clamp((-st.spin*xx-st.ay)/1200,-1.25,1.25);
+     const gust=wind*noise*(1+.105*sin(t*5-.022*p.x0-.03*p.y0));
+     const fx=gust*cos(r)+gX*.94+inertiaX*.73,fy=-gust*sin(r)+gY*.91+inertiaY*.72-Math.abs(gust)*(.21+.1*sin(t*3.1-u*3));
+     const theta=p.angle+p.d*.57;
+     // 切向刚性由前向重建保证，外力只改变法向的转动。
+     let torque=(-sin(theta)*fx+cos(theta)*fy);
+     const scale=flex*core*(.85+.2*u)*m;
+     let target=clamp(torque*scale/bend,-1.2,1.2);
+     if(p.load>0)target=clamp(target+p.pull/Math.max(1,Math.pow(p.load,.71)),-1.2,1.2);
+     if(grab && grab.index===strand.index && j<=grab.j){
+        const g=a[grab.j],lx=grab.x-prev.x,ly=grab.y-prev.y;
+        const e=atan2(ly,lx)-atan2(g.y0-a[j-1].y0,g.x0-a[j-1].x0);
+        target=mix(target,clamp(atan2(sin(e),cos(e)),-1.2,1.2),clamp(4*u)*.92)
+     }
+     let nonlocal=.34*(prev.d-p.d)+.34*((a[j+1]||p).d-p.d);
+     let spring=tempo*(1.3-u*.53);
+     let damping=clamp((.57-.21*u)*drag,.15,1.38);
+     p.ax=(target-p.d+nonlocal*4.2)*spring*spring-2*damping*spring*p.v
+   }
+   // 次束相对主发的弯折和回摆。只沿法向偏移，主发的运动保持与 04 一致。
+   const split=strand.split??={d:0,v:0};
+   const tip=a[n],freq=tempo*(.87+.13*sin(strand.index*29));
+   const load=clamp((tip.d*.62-tip.v*.13+wind*.23)*flex,-1,1);
+   split.v+=dt*((load-split.d)*freq*freq-.88*drag*freq*split.v);
+   split.d+=dt*split.v;
+   for(let j=1;j<=n;j++){
+     const p=a[j],prev=a[j-1];p.v=clamp(p.v+dt*p.ax,-12,12);p.d=clamp(p.d+dt*p.v,-1.42,1.42);
+     if(j<=fixed){
+       const u=strand.tight;
+       p.d=u===1?0:(p.closing||0)*(1-u*u*(3-2*u));p.v=0
+     }
+     p.x=prev.x+p.len*cos(p.angle+p.d);p.y=prev.y+p.len*sin(p.angle+p.d)
+   }
+ }
+ for(const l of st.followers)follow(st,l)
+}
+const S=(a,b,t)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
+function envelope(t,a,b,c,d){return S(a,b,t)*(1-S(c,d,t))}
+function score(t,mode='film',force=.45,impulse=0,turn=0){
+ let p=t%12, sw=0,wind=0;
+ if(mode==='film'){
+  wind=.07+.23*envelope(p,0,1.2,1.55,2.5)+(.95+.19*sin(p*5.8))*envelope(p,2.12,3.06,4.08,5.53)
+       -.29*envelope(p,5.63,6.4,6.62,7.35)+.65*envelope(p,7.35,8.27,8.69,10.1);
+  sw=-.17*envelope(p,.84,1.64,1.92,2.8)+.68*envelope(p,2.72,3.35,4.27,5.1)-.85*envelope(p,5.3,5.73,6.85,7.82)+.4*envelope(p,7.82,8.36,8.8,9.85)
+ }else if(mode==='breeze')wind=force*(.81+.29*sin(t*2.2)+.1*sin(t*5.44));
+ else if(mode==='shake')sw=1.06*sin(t*4.8)*(.76+.24*cos(t*2.4));
+ else if(mode==='manual')wind=force;
+ wind+=impulse;sw+=turn;
+ let r=sw*.102,x=sw*5.7,y=sw*sw*2.8;
+ if(mode==='film'||mode==='breeze'){y+=1.12*sin(t*PI/3);r+=.011*sin(t*PI/3)}
+ return {wind,head:{x,y,r}}
+}
+function local(x,y,h){
+ x=x-508-h.x;y=y-277-h.y;
+ return [508+cos(h.r)*x+sin(h.r)*y,277+cos(h.r)*y-sin(h.r)*x]
+}
+function pick(s,x,y){
+ let hit=null,best=1e9;
+ for(let st of s.locks)if(!st.satellite)for(let j=2;j<st.arr.length;j++){
+  let p=st.arr[j],d=hypot(x-p.x,y-p.y)-Math.min(p.w,11)-st.layer*2.5;
+  if(d<best&&d<24){hit={index:st.index,j,x,y};best=d}
+ }
+ if(hit){
+   const child=s.locks[hit.index];
+   if(child.anchor){
+      const {index,samples}=child.anchor;
+      hit.index=index;hit.j=Math.round(samples[hit.j])
+   }
+ }
+ return hit
+}
+return {dt,step,create,setPins,resetContacts,setCurl,score,local,pick,envelope,clamp,mix}
+})();
+
+</script>
+<script>
+// 从同一条活动引导线派生两侧轮廓、暗面、碎丝和断续的亮带。
+const HairInk=(()=>{
+const {sin,cos,PI,abs,hypot}=Math;
+const {clamp,mix}=HairMotion;
+function frame(s){
+ const pts=s.arr,n=pts.length-1;
+ for(let i=0;i<=n;i++){
+  const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(n,i+1)];
+  let dx=b.x-a.x,dy=b.y-a.y,z=hypot(dx,dy)||1;
+  p.nx=-dy/z;p.ny=dx/z;
+ }
+}
+function smooth(c,p,start){
+ if(start)c.moveTo(p[0][0],p[0][1]);else c.lineTo(p[0][0],p[0][1]);
+ for(let j=1;j<p.length-1;j++){
+   let a=p[j],b=p[j+1];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])*.5,(a[1]+b[1])*.5)
+ }
+ c.lineTo(...p.at(-1));
+}
+function point(s,t,v,bias=0){
+ let a=s.arr,n=a.length-1,j=clamp(t)*n,k=Math.min(n-1,Math.floor(j)),u=j-k,p=a[k],q=a[k+1],w=mix(p.w,q.w,u)*v+bias;
+ return [mix(p.x,q.x,u)+mix(p.nx,q.nx,u)*w,mix(p.y,q.y,u)+mix(p.ny,q.ny,u)*w]
+}
+function shape(s,mult=1){
+ let a=[],b=[];for(let p of s.arr){
+   const d=p.w*mult;
+   a.push([p.x+d*p.nx,p.y+d*p.ny]);b.push([p.x-d*p.nx,p.y-d*p.ny])
+ }
+ const r=new Path2D();smooth(r,a,true);smooth(r,b.reverse(),false);r.closePath();return r
+}
+function blade(c,s,t0,t1,v0,v1,v2,w,color,offset=0){
+ let a=[],b=[];
+ for(let i=0;i<=11;i++){
+  let t=i/11,d=t*(1-t),p=t0+t*(t1-t0),v=v0*(1-t)**2+v1*2*d+v2*t*t;
+  let m=(w[0]||0)*sin(t*PI),bias=offset*d*4,ww=(w[1]||0)*sin(t*PI);
+  a.push(point(s,p,v+m,bias+ww));b.push(point(s,p,v-m,bias-ww));
+ }
+ let path=new Path2D();smooth(path,a,true);smooth(path,b.reverse(),false);path.closePath();c.fillStyle=color;c.fill(path)
+}
+function sheen(c,s){
+ const a=s.arr;
+ // 主亮带在头骨上横向连续；各束的发丝方向决定切口与反射宽度。
+ const normal=p=>p.y0-153+.00235*(p.x0-566)**2;
+ for(let i=1;i<a.length;i++){
+   if(normal(a[i-1])>=0||normal(a[i])<0)continue;
+   let p=a[i-1],q=a[i],m=-normal(p)/(normal(q)-normal(p));
+   let width=mix(p.w,q.w,m);if(width<4)break;
+   let t=(i-1+m)/(a.length-1);
+   let p0=point(s,t,0),slope=-.0047*(p0[0]-566),span=width*1.7;
+   const poly=(a,b,y0,y1,col,shift=0)=>{
+      const cv=(v,y)=>[p0[0]+v+shift*y,p0[1]+slope*v+y];
+      c.beginPath();c.moveTo(...cv(a,y0));c.lineTo(...cv(b,y0+.45));c.lineTo(...cv(b,y1));c.lineTo(...cv(a,y1-.48));c.closePath();c.fillStyle=col;c.fill();
+   };
+   c.save();c.clip(s.path);
+   poly(-span,span,-7,6,'#ffd8ae27',-.25);
+   const m0=s.index;
+   for(let k=-2;k<3;k++){
+    let left=(k-.5)*(width*.66),b=left+width*(k===1?.29:.53);
+    const phase=.5+.5*sin(m0*15+k*3.4);
+    poly(left,b,-6+phase*2,2.9+phase*2,'#ffe8bd73',-.33);
+    if(k===0||k===-1)poly(b+.8,b+1.7,-3,4,'#fff1cf8c',-.35)
+   }
+   c.restore();break;
+ }
+}
+function draw(c,s,detail=1){
+ const pts=s.arr,b=pts[0],end=pts.at(-1),m=pts[pts.length>>1],k=s.index,layer=s.layer;
+ const [ink,dark,middle,light,shine]=Locks.styles[s.pal];
+ if(s.satellite||pts.every(p=>p.w<1.96)){
+    c.fillStyle=light+'b8';c.fill(s.path);c.lineWidth=s.satellite?.34:.48;c.strokeStyle=ink+'af';c.stroke(s.path);return
+ }
+ const grad=c.createLinearGradient(b.x,b.y,end.x,end.y);
+ for(let [t,col] of [[0,dark],[.23,middle],[.52,light],[.81,layer<=1?middle:light],[1,layer<2?light:middle]])grad.addColorStop(t,col);
+ let path=s.path,outer=s.layer<2||s.layer===4;
+ c.lineJoin='round';c.lineCap='round';
+ c.fillStyle=grad;c.fill(path);
+ c.strokeStyle=ink+(outer?'c9':layer===2?'8a':'64');
+ c.lineWidth=outer?.88:layer===2?.76:.55;c.stroke(path);
+ let dir=m.nx<0?-1:1;
+ const f=(u,v,w,x,y,z,a,color,bias)=>blade(c,s,u,v,w*dir,x*dir,y*dir,[z,a],color,bias*dir);
+ // 暗侧收束成整块，阴面穿插薄的反光。
+ f(.04,1,.96,.71,1,.19,0,dark+'5d',0);
+ f(.24,.98,.87,.91,.58,.018,.13,ink+'66',0);
+ f(.05,.63,.84,.16,.65,.21,0,dark+'31',0);
+ f(.13,.95,-.83,-.45,-.97,.13,0,shine+'51',0);
+ f(.21,.89,-.88,-.93,-.86,.031,.08,'#ffe7bc77',0);
+ if(detail){
+   const n=sin(k*15.7);
+   f(.08,.70+n*.12,.73,.32,.56,.018,.08,ink+'55',0);
+   f(.38,.96,.4,.91,-.19,.024,.05,ink+'35',0);
+   f(.46,.99,-.45,-.2,.06,.014,.067,shine+'9b',0);
+   if(s.gloss)sheen(c,s);
+   if(outer&&k%3!==1&&layer!==0){
+     f(.36,1,-.61,-.96,-1,.012,.27,ink+'bb',-3.4-2.9*n);
+     f(.36,1,-.61,-.96,-1,.006,.14,light+'e1',-3-2.9*n)
+   }
+   if(s.group==='A'){
+     f(.14,.66,-.46,-.1,-.14,.30,0,'#ffcb9d79',0);
+     f(.21,.28,-.96,-.58,-.18,.34,.22,'#ffebc28e',0);
+     f(.29,.32,-.98,-.5,-.26,.33,.38,'#ffebc28e',0)
+   }
+ }
+}
+function prepare(st){
+ for(let s of st.locks){frame(s);s.path=shape(s)}
+}
+function skeleton(c,st,showAll=true){
+ c.save();c.lineCap='round';c.lineJoin='round';
+ for(let s of st.locks){
+  if(s.satellite)continue;
+  let active=s.index===st.grab?.index||!!s.anchor&&s.anchor.index===st.grab?.index;if(!showAll&&!active)continue;
+  let color=active?'#fff59d':s.layer<2?'#92f4ec':s.layer===4?'#ffe39a':'#fff2dd';
+  c.beginPath();for(let p of s.arr)c.lineTo(p.x,p.y);
+  c.strokeStyle='#34152bb3';c.lineWidth=active?2.1:1.35;c.stroke();
+  c.strokeStyle=color;c.lineWidth=active?1.15:.53;c.stroke();
+  for(let i=0;i<s.arr.length;i++){
+   const p=s.arr[i];if(i%3&&i!==s.arr.length-1)continue;
+   c.beginPath();c.arc(p.x,p.y,i===0?1.85:active?1.5:.86,0,PI*2);c.fillStyle=i?color:s.anchor?'#23ada6':'#e63357';c.fill();
+   c.strokeStyle=i?'#422349':'white';c.lineWidth=.34;c.stroke()
+  }
+ }
+ c.restore()
+}
+return {prepare,draw,skeleton,point}
+})();
+
+</script>
+<script>
+// 05 · 发束精绘。所有 u/v 坐标均随发束运动，u 从根部走到发梢，v 在两侧轮廓之间。
+// 只在建立发型时生成纹理参数。每帧从弯曲后的引导线重建轮廓、分叉与光泽。
+const Silk=(()=>{
+ const {PI,sin,cos,hypot,abs,min,max,pow,sqrt}=Math, {clamp,mix}=HairMotion;
+ const swatches={ // 轮廓、暗面、根、过渡、向光、侧面、末梢、反光
+ deep:['#391633','#561536','#481635','#6a1a4b','#9f345e','#651a4f','#55214c','#f48691'],
+ plum:['#4d143c','#63113f','#751942','#972156','#cd4771','#9c2456','#bd4474','#ff9eaf'],
+ berry:['#611742','#831944','#8e1548','#cb2c59','#f75f76','#c72f60','#e66586','#ffc0b0'],
+ pink:['#7d1d43','#a51648','#af244e','#ec4868','#ff8990','#f65373','#ff97a0','#ffdbbe'],
+ rose:['#971c42','#ae194c','#ad2253','#f04b69','#ff9292','#fc6c80','#ff9395','#ffe1bf'],
+ sun:['#aa2644','#c8274e','#ba224f','#ff6779','#ffa89a','#ff7380','#ffa094','#ffe2b7']
+ };
+ // [抽离点、落点、母束哪一侧、末梢张开幅度、峰值半宽、拱起幅度]
+ const parts={
+ '左侧外翻':[[.22,.82,1,6,3.35,3.6],[.43,.92,-1,7.2,1.4,4.2]],
+ '左上翘':[[.29,.93,1,5.2,1.82,1.66]],
+ '左侧大卷':[[.2,.69,1,7.8,2.6,3.8],[.61,.99,-1,7,1.72,3.2]],
+ '左侧暗卷':[[.23,.94,1,9.2,2.85,4.6]],
+ '右侧外翻':[[.18,.91,-1,8.2,3,3.8],[.36,.96,1,8.5,2.25,3.4]],
+ '右上翘':[[.25,.92,-1,7,2.3,2.3]],
+ '右侧小卷':[[.3,.98,1,7.8,2.7,3.4]],
+ '后发左':[[.35,.86,1,14,3.4,6.2]],
+ '后发右':[[.43,.97,-1,9,2.1,4.2]],
+ '左肩长鬓':[[.18,.86,1,10.3,3.25,5.8],[.41,.98,-1,9.3,2.15,6.5]],
+ '右肩长鬓':[[.21,.87,-1,12,2.9,5.2],[.49,.96,1,6,2.2,4.8]],
+ '左耳前':[[.41,.85,1,7.5,2.6,4],[.42,.97,-1,6.4,1.9,5]],
+ '右耳前':[[.42,.92,-1,8.8,3.2,4.6],[.52,.98,1,6.6,1.65,3.1]],
+ '左颊':[[.28,.91,-1,5.1,1.6,2.4]],'右颊':[[.34,.80,-1,4.3,1.7,2.2]],
+ '左分缝':[[.21,.91,1,5.2,1.8,3.7]],'左刘海内':[[.32,.86,1,3.4,1.85,1.35]],
+ '正中刘海':[[.04,.97,-1,3.85,3.38,1.22],[.22,.89,1,5.25,1.55,2.1]],
+ '碎刘海右':[[.23,.88,1,5.4,1.87,1.65]],'右刘海':[[.34,.9,-1,5.3,1.8,2.7]],
+ '呆毛':[[.1,.92,-1,2.8,1.48,1.3]]
+ };
+ // 让若干游丝跨越轮廓与负形空隙。宽度与分叉相互独立。
+ const loops={
+ '正中刘海':[[.09,.96,-.32,-.69,7,.26],[.18,.99,.86,.6,9.6,.3],[.21,.97,-.7,-.82,-5.9,.175]],
+ '右颊':[[.34,.97,.48,.6,6.7,.27]],'左颊':[[.25,.94,-.79,-.87,-6.1,.18]],'碎刘海右':[[.08,1,-.91,-.45,-6.2,.23]],
+ '左刘海':[[.18,.91,-.18,1,8.4,.35]],'左分缝':[[.11,.97,-.52,.99,-10,.35]],
+ '左耳前':[[.31,1,-.28,.65,18,.4],[.35,.93,.8,-.86,-12,.27]],
+ '右耳前':[[.35,.99,-.18,.56,-25,.46],[.43,.95,.76,-.85,13,.3]],
+ '左侧外翻':[[.14,.96,-.62,.4,-17,.41],[.21,.90,-.78,.36,-14,.21]],
+ '左上翘':[[.17,.94,-.72,.63,-12.5,.33]],
+ '右上翘':[[.24,.93,-.53,.87,-10,.3],[.13,.95,-.2,.75,10,.2]],
+ '右侧外翻':[[.22,.98,-.87,.78,-17,.43],[.36,.99,-.67,.86,-15,.23]],
+ '左侧大卷':[[.12,.92,.92,.74,15,.43],[.25,.93,.92,.76,12.6,.22],[.38,.93,-.82,-.92,-15,.33]],
+ '左肩长鬓':[[.17,.97,.78,.9,12,.36],[.4,.94,-.82,-.1,-16,.47]],
+ '右肩长鬓':[[.23,1,.89,.9,12,.36],[.33,.98,-.69,-.68,-13,.36]],
+ '呆毛':[[.03,.94,-.7,.6,-5.5,.25],[.15,.85,.52,-.25,5.6,.34]],
+ '右侧小卷':[[.24,.95,-.78,-.63,-12,.34]],'后发左':[[.22,.99,-.84,.2,-10,.43],[.16,.94,.64,.29,19,.24]],'后发右':[[.18,.92,-.61,-.78,-24,.37]],'左侧暗卷':[[.23,.92,.58,.91,21,.29]]
+ };
+ function config(s){
+  let seed=(s.index+2)*1441903;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  let W=0;for(let p of s.arr)W=max(W,p.w);
+  const fine=W<2.5, back=s.layer<2,side=s.layer===2,top=s.layer>=3,phase=random()*6.28;
+  let count=fine?0:Math.round((4+min(22,W)*2.65)*(back?.65:1)*(s.len<70?.66:1));
+  let threads=[];
+  for(let i=0;i<count;i++){
+    let u=random()*.65, z=min(1,u+.08+random()**1.6*.68),x=random()*1.94-.97;
+    let v=x+(random()-.5)*.75;
+    threads.push([u,z,x,v,clamp(x+(random()-.5)*.57,-1,1),.065+.165*random()**2,random(),random()])
+  }
+  return {W,fine,back,side,top,phase,pal:swatches[s.pal],threads,parts:parts[s.id]||[],loops:loops[s.id]||[],
+   facets:Array.from({length:32},()=>random()),jitter:random()-.5}
+ }
+ const map=new WeakMap();
+ function prepare(st,opt){
+   const c={light:opt.light??-.45,strength:opt.shine??1,silk:opt.silk??1,
+    wind:st.wind,head:st.head.r,hat:opt.hat!==false};
+   let all=st.locks;
+   for(const s of all){
+    let meta=map.get(s);if(!meta){meta=config(s);map.set(s,meta)}
+    s.ink=meta;s.env=c;s.glint=null;
+    const line=s.arr,n=line.length-1;
+    let left=1e4,right=-1e4,lo=1e4,hi=-1e4;
+    for(let j=0;j<=n;j++){
+      const p=line[j],a=line[max(0,j-1)],b=line[min(n,j+1)];
+      let dx=b.x-a.x,dy=b.y-a.y,L=hypot(dx,dy)||1;
+      p.nx=-dy/L;p.ny=dx/L;
+      p.rw=p.w*(1+.035*sin(meta.phase+p.u*8.4)-.045*sin(meta.phase*2+p.u*11));
+      left=min(left,p.x-p.w);right=max(right,p.x+p.w);lo=min(lo,p.y-p.w);hi=max(hi,p.y+p.w)
+    }
+    // 冷暖两侧取自初始朝向，外翻弧转过水平方向也不会一帧内跳边。
+    const mid=line[Math.floor(line.length*.52)];
+    if(!s.lightSide)s.lightSide=sin(mid.orig??mid.angle)>0?-1:1;
+    s.box=[left,lo,right,hi];
+    s.path=outline(s);
+    s.shade=0;
+    // 上覆发片在下层上的投影。局部画布裁切，可避免暗色边缘溢出到海面。
+    s.order=s.layer===1&&s.id.includes('上翘')?1.8:s.layer;
+   }
+   for(const s of all){
+     const [x,y,r,b]=s.box;
+     if(s.satellite||s.ink.fine||r-x<4)continue;
+     let shadow=null;
+     for(const t of all){
+       if(t.ink.fine||t.satellite||t.order>=4||t.order<s.order||t.order===s.order&&t.index<=s.index)continue;
+       if(s.layer===0&&t.layer>1||s.layer===1&&t.layer===3&&s.order!==1.8)continue;
+       const [X,Y,R,B]=t.box;if(R+9<x||X-9>r||Y>b||B+10<y)continue;
+       if(!shadow)shadow=new Path2D();
+       shadow.addPath(t.path)
+     }
+     s.shade=shadow;
+   }
+ }
+ function smooth(path,arr,move){
+   if(move)path.moveTo(arr[0][0],arr[0][1]);else path.lineTo(arr[0][0],arr[0][1]);
+   for(let i=1;i<arr.length-1;i++){let p=arr[i],q=arr[i+1];path.quadraticCurveTo(p[0],p[1],(p[0]+q[0])*.5,(p[1]+q[1])*.5)}
+   const p=arr[arr.length-1];path.lineTo(p[0],p[1])
+ }
+ function closed(a,b){
+  const path=new Path2D();smooth(path,a,true);smooth(path,b.reverse(),false);path.closePath();return path
+ }
+ function outline(s){
+  let a=[],b=[];
+  for(let p of s.arr){
+    let w=p.rw,x=p.x,y=p.y;
+    a.push([x+p.nx*w,y+p.ny*w]);b.push([x-p.nx*w,y-p.ny*w])
+  }
+  return closed(a,b)
+ }
+ function at(s,u,v=0,offset=0){
+   const a=s.arr,n=a.length-1,f=clamp(u)*n,j=min(n-1,f|0),t=f-j,p=a[j],q=a[j+1];
+   let w=mix(p.rw,q.rw,t)*v+offset;
+   return [mix(p.x,q.x,t)+mix(p.nx,q.nx,t)*w,mix(p.y,q.y,t)+mix(p.ny,q.ny,t)*w]
+ }
+ function paint(c,path,fill){c.fillStyle=fill;c.fill(path)}
+ function fade(color,alpha){return color+Math.round(clamp(alpha)*255).toString(16).padStart(2,'0')}
+ function grad(c,a,b,cols){
+   const g=c.createLinearGradient(a[0],a[1],b[0],b[1]);
+   for(let [t,col] of cols)g.addColorStop(t,col);
+   return g
+ }
+ // 纵向笔触，宽度由相对半宽和绝对笔宽叠加。留细尖，压重笔腹。
+ function blade(c,s,u0,u1,x,y,z,wide,pen,col,bend=0,tilt=0){
+   const a=[],b=[],n=max(5,Math.ceil((u1-u0)*s.len/(pen<.3?10:7)));
+   for(let j=0;j<=n;j++){
+     let t=j/n,r=1-t,f=4*t*r,h=f*(1+tilt*(2*t-1)),v=x*r*r+2*t*r*y+t*t*z,u=mix(u0,u1,t);
+     a.push(at(s,u,v+wide*h,bend*f+pen*h));
+     b.push(at(s,u,v-wide*h,bend*f-pen*h))
+   }
+   const p=closed(a,b);if(col)paint(c,p,col);return p
+ }
+ // 在头骨表面计算反光弧，将它映射到每束自己的弧长坐标。
+ // 光源移动、发束转向时，亮斑在丝缕上滑动；小缺口与丝缕绑定。
+ function gloss(c,s){
+   const {facets:R,phase,back,jitter}=s.ink,{strength:S,light:L,head}=s.env;
+   if(!S)return;
+   let a=s.arr,n=a.length-1,A=s.group==='A';
+   let center=.48,dir=1,width=7;
+   if(s.gloss){
+     const alt=149-6*L+2*jitter;
+     const r=p=>p.y-alt+.00224*(p.x-562-L*31)**2+.075*(p.x-528)*(L+.45+head);
+     let j=1;while(j<n&&r(a[j])<0)j++;
+     if(r(a[0])>=0||r(a[j])<0)return;
+     const p=a[j-1],q=a[j],d=r(q)-r(p),t=-r(p)/d;
+     center=(j-1+t)/n;
+     width=mix(p.rw,q.rw,t);if(width<.8)return;
+     dir=clamp(-(p.ny+p.nx*(.00448*(p.x-562-L*31)+.075*(L+.45+head)))*width/(max(.45,d/(q.len||1))),-22,22)
+   }else if(A) {center=.41+L*.065;width=9;dir=1}
+   else{
+     if(!['左肩长鬓','右肩长鬓','左侧外翻','右侧外翻','左上翘','右上翘','左侧大卷','右侧小卷','左侧暗卷'].includes(s.id))return;
+     center=s.id.includes('长鬓')?.62+jitter*.11:.53+jitter*.19;
+     dir=4.5*sin(phase);width=s.ink.W;
+   }
+   const px=at(s,center)[0],far=clamp(abs(px-(526+L*100))/175);
+   const scale=clamp((width-.8)/4.65)*(s.gloss?1:A?.93:.52)*S*clamp(1.14-far*.71+.22*jitter,.3,1.3);
+   const h=(A?5.7:s.gloss?5.1:3.1)*(.75+.42*R[2]);
+   function xy(x,y){
+     return at(s,center+(dir*x+h*y+h*.16*sin(x*3+phase))/s.len,x+.018*y)
+   }
+   function spot(x,r,b,t,alpha,color,rag){
+     if(r<.012)return;
+     const path=new Path2D(),n=rag?8:3;
+     for(let i=0;i<=n;i++){
+       let k=i/n,xx=x-r+2*r*k;
+       let p=xy(xx,b*(.56+.44*sin(k*PI))-(rag?.58*R[5+i]**2:0));
+       if(!i)path.moveTo(...p);else path.lineTo(...p)
+     }
+     for(let i=n;i>=0;i--){
+       let k=i/n,xx=x-r+2*r*k;
+       path.lineTo(...xy(xx,t*(.58+.42*sin(k*PI))+(rag?.64*R[13+i]**2:0)))
+     }
+     path.closePath();paint(c,path,fade(color,scale*alpha))
+   }
+   const x0=-.77+R[0]*1.48-.2*L; 
+   const ct=xy(0,-.23);
+   wash(c,ct[0],ct[1],width*1.88,h*3.5,'#ffdd90',.32*scale);
+   spot(.02,1.15,-2.85,2.3,.052,'#ffe6b5',false);
+   spot(x0,.79,-1.55,1.38,.13,'#fff0b5',true);
+   spot(x0,.19+R[1]*.26,-1,.55+.6*R[2],.58,'#fff1bd',true);
+   spot(x0+.09,.12,-.5,.36,.44,'#fff8d7',true);
+   const k=x0>0?-1:1;
+   spot(x0+k*.67,.11+R[4]*.1,-.97,.62,.37,'#ffdfad',true);
+   if(width>9)spot(x0+k*1.15,.095,-.56,.5,.48,'#fff0c4',false);
+   for(let i=0;i<9;i++){
+     let xx=2*R[3+i]-.98,u=R[i+11],r=(.12+u**3*.6)/width;
+     spot(xx,r,-.34-R[i+15]*2.1,.16+R[14-i]*1.67,.17+R[20+i]*.55,i%4?'#fff3cb':'#ff986f',false);
+   }
+   if(s.gloss||width>7){
+    if(s.gloss||A||s.id.includes('外翻')){
+      const peak=clamp(scale*.97,0,1);
+      const cx=clamp(x0-.19,-.82,.82);
+      for(let e=0;e<12;e++){
+       let n=e/12,g=cx+(n-.44)*.98,oy=.3*sin(e*9.6+phase);
+       let y=(R[e]-.5)*1.74;
+       spot(g,(e%3===0?.52:.25)/width,y-.49-R[25-e]*.7,y+.4+oy,.12+R[3+e]*.53,e%4?'#fffee1':'#ff835d',false);
+      }
+      if(R[6]>.36&&s.layer>1&&!A&&width>3){
+        const pt=xy(cx,-.6);
+        s.glint=[pt[0],pt[1],.5+R[7]*.61,.96*peak]
+      }
+      for(let j=0;j<5;j++){
+       const p=xy(R[8+j]*1.63-.81,(j%2?-1:1)*(.89+R[11+j]*1.45));
+       c.beginPath();c.ellipse(...p,.33+.55*R[j],.16+.32*R[4+j],.3*sin(phase),0,PI*2);
+       c.fillStyle=fade('#fff8ce',scale*(.4+.5*R[23-j]));c.fill()
+      }
+    }
+    for(let i=0;i<4;i++){
+      let x=2*R[18+i]-1,y=(i%2?1:-1)*(.85+R[i]*1.1);
+      spot(x,.022+.045*R[i],y-.2,y+.11,.63,'#fff7d6',false)
+    }
+   }
+ }
+ // 同一片发的明面、转折面、阴面。亮边宽度取决于局部方向与发束起伏。
+ function body(c,s){
+   const {pal:[edge,deep,root,mid,light,base,tip,cream],back,top,phase,side,jitter,threads,facets:Q}=s.ink;
+   const {silk,strength:S,light:L}=s.env;
+   let a=s.arr,m=a[Math.floor(a.length*.52)],under=s.pal==='plum'||s.pal==='deep',A=s.group==='A';
+   const dir=s.lightSide;
+   let p=at(s,0),q=at(s,1);
+   let main=grad(c,p,q,[[0,root],[.12,mid],[.42+jitter*.1,light],[.66,base],[.89,back?base:light],[1,tip]]);
+   if(A)main=grad(c,[555,32],[567,95],[[0,'#ff9188'],[.3,'#ffac94'],[.65,'#fa5c71'],[1,'#b11e4c']]);
+   paint(c,s.path,main);
+   c.save();c.clip(s.path);
+   const f=(u,v,x,y,z,w,l,col,b=0,k=0)=>blade(c,s,u,v,x*dir,y*dir,z*dir,w,l,col,b*dir,k);
+   const lit=clamp(.75-L*.44+.17*jitter);
+   // 色块有宽有窄。阴影面内嵌冷色反光，亮边带少量透光。
+   f(0,1,.99,.49+.4*jitter,.92,.36,1,fade(deep,under?.42:.32),0,.21);
+   f(.03,.83,.67,.47+.7*jitter,.94,.22,.11,fade(deep,.24));
+   f(.28,.96,1,.96,.55,.16,0,fade('#78235e',back?.35:.17));
+   f(.39,.96,.82,.84,.7,.079,.13,fade('#d58bd0',back?.63:.39));
+   f(.35,1,.69,.14,.99,.13,.22,fade('#b42156',.23));
+   f(.03,.88,-.49,-.52+jitter*.36,-.07,.39,.4,fade(cream,.19*lit),0,-.42);
+   f(.18,.97,-1.06,-.54,-.99,.14,.45,fade(cream,.44*lit));
+   f(.37,1,-.99,-.96,-.76,.045,.32,fade('#fff2c0',.65*lit));
+   f(.16,.63,-.87,-.68,-1.04,.047,.09,fade('#fff6c4',.56*lit));
+   f(.03,.71,.15,.19+.64*jitter,.48,.072,.02,fade(deep,.18));
+   f(.01,.38,.12,.44,-.18,.12,0,fade(deep,.23),0,-.65);
+   if(!back){
+     const x=518+L*87;
+     const lightZone=grad(c,[x-55,90],[x+87,209],[[0,'#fff0bc00'],[.31,fade('#ffefa6',S*.13)],[.61,'#ffc97915'],[1,'#ff5d9c00']]);
+     paint(c,s.path,lightZone);
+     // 靠近眼睛的发梢允许透进环境暖光。
+     if(!A)f(.53,1,-.62,-.14,.24,.38,0,fade('#ffce88',.25*S),0,.52)
+   }
+   for(let i=0;i<6;i++){
+     const x=Q[i+1]*1.67-.85,y=Q[8+i]*(.6+.22*sin(phase))-.39,k=Q[20+i];
+     let u=.03+.45*Q[12+i],v=min(1,u+.24+.48*Q[5+i]);
+     f(u,v,x,x+y,x+y*.52,.027+Q[9+i]*.092,.023,fade(i%2?deep:cream,(.055+k*.11)*silk),0,Q[i]-.5);
+   }
+   if(silk>.04){
+    let num=Math.round(threads.length*silk/1.4);
+    for(let i=0;i<num;i++){
+      const [u,v,x,y,z,pen,sty,j]=threads[i];
+      const col=sty<.39?edge:sty<.61?deep:sty<.91?cream:'#fff3cf';
+      const opacity=sty<.61?.17+.23*j:.29+.43*j;
+      f(u,v,x,y,z,0,pen+.036,fade(col,opacity),0,.75-j)
+    }
+   }
+   filaments(c,s);
+   gloss(c,s);
+   // 环境反色沿外轮廓拐弯，不在每束发上重复同一条亮线。
+   if(back||side){
+     const outer=m.x0<497?-1:1;
+     const fSide=outer;
+     const tint=m.x<500?'#ffd08e':'#dab8ff';
+     f(.14,1,fSide*.98,fSide*.91,fSide*.99,.072,.48,fade(tint,.29*S));
+     f(.33,.92,fSide*.99,fSide*.98,fSide*.97,.006,.3,fade('#fff3ca',.55*S));
+     if(back&&s.ink.W>5.5){
+       const u=.7+sin(phase)*.15,p=at(s,u,dir*outer*.78);
+       wash(c,...p,19,18,tint,.32*S);
+       f(u-.047,u+.054,outer*.94,outer*.67,outer*.55,.109,.07,fade(tint,.68*S));
+       f(u-.024,u+.029,outer,outer*.86,outer*.83,.034,.09,fade('#fffed6',.82*S));
+     }
+   }
+   if(s.shade){
+     c.save();
+     const dx=-(L+s.env.head)*5.8;
+     c.translate(dx*1.24,5.4);paint(c,s.shade,'#91204922');
+     c.translate(-dx*.5,-2.35);paint(c,s.shade,back?'#550d4246':'#97183f3e');
+     c.translate(-dx*.47,-1.85);paint(c,s.shade,'#6408313c');
+     c.restore()
+   }
+   c.restore();
+   c.strokeStyle=fade(edge,under?.83:top?.47:.64);c.lineWidth=under?.84:top?.48:.6;c.stroke(s.path);
+   f(.14,.95,.99,1.02,.98,.004,top?.34:.48,fade(edge,back?.86:.74),0,.27);
+   f(.42,.995,-1,-1,-.95,.001,.32,fade(edge,.63));
+   f(.08,.57,-1,-1,-.995,.006,.25,fade(cream,.72*lit));
+   if(back||A){
+    f(.41,.97,-1,-.99,-1.03,0,.58,fade('#ffd295',.54*S));
+    f(.53,.9,-1,-1,-1.02,0,.26,fade('#fffde7',.95*S))
+   }
+ }
+ // 抽出宽窄错落的子束。切口沿母束推进，分离量由二级角度弹簧调制。
+ function split(c,s,d,i){
+   let [u,v,sign,gap,size,lift]=d;
+   const {pal:[edge,deep,root,mid,light,base,tip,cream],back}=s.ink;
+   const {silk,strength:S}=s.env;
+   let shift=(s.split?.d||0)*(i?-2.6:4.25),n=19,line=[];
+   for(let j=0;j<=n;j++){
+     let t=j/n,w=sin(PI*t),f=t*t*(3-2*t),along=mix(u,v,t);
+     // 保留母束拐向，取平滑的法向弧，否则小卷内侧会出现尖角。
+     let off=(lift*w*t+gap*t*t+shift*f*t)*sign;
+     let side=sign*(.42+.56*f);
+     const basis=at(s,along,side);
+     const j0=clamp(along-.115),j1=clamp(along+.14);
+     const p0=at(s,j0),p1=at(s,j1),x=p1[0]-p0[0],y=p1[1]-p0[1],len=hypot(x,y)||1;
+     let a=[basis[0]-off*y/len,basis[1]+off*x/len];
+     line.push({x:a[0],y:a[1],rw:size*pow(max(0,w),.94)*(1.12-.25*t),u:t})
+   }
+   for(let j=0;j<=n;j++){
+     let a=line[max(0,j-1)],b=line[min(n,j+1)],dx=b.x-a.x,dy=b.y-a.y,l=hypot(dx,dy)||1;
+     line[j].nx=-dy/l;line[j].ny=dx/l
+   }
+   const branch={arr:line,len:s.len*(v-u)},p=outline(branch);
+   let a=at(branch,0),b=at(branch,1);
+   c.save();c.clip(s.path);c.translate(-.9*s.env.light,1.5);paint(c,p,'#95104365');c.restore();
+   paint(c,p,grad(c,a,b,[[0,fade(mid,0)],[.28,fade(base,.74)],[.66,light],[1,tip]]));
+   const stripe=(u,v,x,y,z,w,pen,co)=>blade(c,branch,u,v,x*sign,y*sign,z*sign,w,pen,co);
+   stripe(.08,1,-.97,-.74,-1,.14,.115,fade(deep,.48));
+   stripe(.12,1,.99,.98,1,0,.24,fade(edge,.77));
+   stripe(.21,.97,-1,-1,-1,0,.22,fade(edge,.54));
+   stripe(.16,.89,.06,.67,.84,.13,.145,fade(cream,.52*S));
+   stripe(.23,.77,.34,.81,.68,.028,.115,fade('#fff6ca',.47*S));
+   if(silk>.63)stripe(.26,.91,-.52,-.04,.24,.01,.12,fade(edge,.47));
+ }
+ function fly(c,s,d,i){
+   const [u,v,x,y,dist,w]=d;
+   const [edge,deep,root,mid,light,base,tip,cream]=s.ink.pal;
+   const k=s.split?.d||0,wind=k*min(4.5,abs(dist)*.28);
+   const bias=dist+wind*(i%2?1:-1);
+   const fol=(pen,col,b,lo=0,hi=1)=>{
+     const r=[],l=[],n=22;
+     for(let j=0;j<=n;j++){
+       let q=j/n,t=mix(lo,hi,q),m=4*t*(1-t),f=pen*pow(max(0,4*q*(1-q)),.78);
+       const side=mix(x,y,t),off=(b+bias+2.4*sin(t*5+i*3)+k*3.3*t)*m;
+       r.push(at(s,mix(u,v,t),side,off+f));l.push(at(s,mix(u,v,t),side,off-f))
+     }
+     paint(c,closed(r,l),col)
+   };
+   fol(w+.085,edge+(s.layer>=2?'ab':'ce'),0);
+   fol(w*.68,light+'fc',.12);
+   fol(w*.51,fade('#ffedac',.88*s.env.strength),.15,.28,.75)
+ }
+ function draw(c,s){
+   const {fine,pal,phase,parts,loops}=s.ink,{silk,strength:S}=s.env;
+   if(s.satellite||fine){
+     const [edge,deep,root,mid,light,base,tip,cream]=pal;
+     paint(c,s.path,grad(c,at(s,0),at(s,1),[[0,fade(root,.25)],[.43,light],[.78,base],[1,tip]]));
+     c.strokeStyle=fade(edge,s.satellite?.55:.74);c.lineWidth=s.satellite?.26:.36;c.stroke(s.path);
+     blade(c,s,.14,.88,.65,.46,.7,.05,.16,fade(cream,.84*S));
+     return
+   }
+   body(c,s);
+   for(let j=0;j<parts.length;j++)split(c,s,parts[j],j);
+   if(silk>.01){
+    for(let j=0;j<loops.length;j++)if(j<Math.round(loops.length*min(1,silk*1.15)))fly(c,s,loops[j],j);
+    if(silk>1.08&&loops.length){
+     const [u,v,x,y,h,w]=loops[0];fly(c,s,[u+.08,v-.035,x,y,h*.76,w*.63],3)
+    }
+   }
+ }
+ function parting(c,st){
+   const f=(d,color)=>paint(c,new Path2D(d),color);
+   // 在发旋接合处补足扇形根部。额发受压的几缕细线由这里向外生长。
+   f('M504 85 Q530 71 568 86 Q586 88 601 102 Q584 91 563 101 Q540 86 504 85Z',grad(c,[550,78],[552,101],[[0,'#ac2b50'],[.52,'#eb576a'],[1,'#b92b54']]));
+   f('M511 84 Q542 80 563 99 Q535 85 511 84Z','#ff99a3a9');
+   f('M531 82 Q553 86 562 97 Q547 86 531 82Z','#ffb489a2');
+   f('M554 91 Q559 91 562 97 Q559 94 554 91Z','#8c1648a2');
+   f('M546 97 Q562 95 564 98 Q579 95 586 101 Q576 97 566 100 C573 101 587 108 595 122 Q583 107 567 103 Q573 111 572 131 Q567 105 563 103 C552 105 539 122 535 142 Q537 121 555 102 Q544 94 529 102 Q536 96 546 97Z',grad(c,[553,96],[554,128],[[0,'#a5284d'],[.3,'#d02d57d7'],[1,'#fa487000']]));
+   f('M514 119 Q535 89 560 99 C535 92 514 116 514 119Z','#8e134285');
+   f('M560 101 Q539 105 532 147 Q543 103 560 101Z','#ffcca384');
+   f('M552 111 Q557 102 563 100 C558 106 558 111 558 115 L557 109Z','#ffb39389');
+   f('M567 100 Q580 98 591 105 Q583 100 567 100Z','#ffac9c95');
+   f('M545 95 Q554 95 561 99 Q547 95 542 99Z','#ffb793b3');
+   f('M565 99 Q583 89 598 105 Q585 90 565 99Z','#ffbe9ba3');
+ }
+ // 焦散亮弧与逆光散射。亮点只随光源和局部朝向变化，不能在帧间随机重排。
+ function wash(c,x,y,r,h,color,a){
+   if(a<.002)return;
+   c.save();c.translate(x,y);c.scale(r,h);
+   const g=c.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,fade(color,a));g.addColorStop(.44,fade(color,a*.46));g.addColorStop(1,fade(color,0));
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ function pearl(c,x,y,r,power){
+   wash(c,x,y,r*5,r*4,'#ffeeac',.34*power);
+   c.beginPath();c.ellipse(x,y,r,r*.64,-.32,0,PI*2);c.fillStyle=fade('#fffde4',power*.99);c.fill();
+ }
+ function glows(c,st){
+   let {strength:S,light:L,head}=st.locks[0].env;
+   if(!S)return;
+   const front=new Path2D(),rim=new Path2D();
+   for(let s of st.locks){
+     if(s.satellite)continue;
+     if(s.layer===2||s.layer===3)front.addPath(s.path);
+     if(s.layer===1&&s.id.includes('上翘'))rim.addPath(s.path)
+   }
+   c.save();c.clip(front);
+   const x=522+110*L+25*head;
+   wash(c,x,144,69,32,'#ffd6a3',.34*S);
+   wash(c,480+L*50,178,66,63,'#ffb1ad',.17*S);
+   wash(c,635,232,90,115,'#ce88fb',.17);
+   wash(c,532,236,64,44,'#ffb996',.41*S);
+   wash(c,571,93,76,20,'#840e48',.26);
+   c.restore();
+   c.save();c.clip(rim);wash(c,447,87,36,25,'#48113e',.63);c.restore();
+   for(const s of st.locks){
+    if(!s.glint||s.satellite)continue;
+    const g=s.glint;
+    pearl(c,g[0],g[1],g[2],g[3]);
+    if(g[2]>.76)pearl(c,g[0]-2.37,g[1]+1.4,g[2]*.48,g[3]*.95)
+   }
+ }
+  // 不透明的后发先交代暗部内部的几层走向，再叠上活动发梢。
+ function underneath(c){
+   const fill=(d,col)=>paint(c,new Path2D(d),col);
+   fill('M598 161 Q652 196 623 244 Q629 230 626 218 Q620 249 590 268 C611 245 615 222 598 161','#78194d');
+   fill('M619 186 Q642 229 602 264 Q624 238 619 186Z','#c2466580');
+   fill('M625 199 Q638 228 606 260 Q631 227 625 199Z','#eb688888');
+   fill('M631 212 C629 236 604 255 594 262 Q617 250 625 231Z','#d898d07e');
+   fill('M428 134 Q392 179 417 221 Q399 184 428 134Z','#f7889596');
+   fill('M432 149 Q399 189 427 239 Q408 190 432 149Z','#8c1651ac');
+   fill('M409 186 Q410 229 437 251 Q407 224 409 186Z','#fc748ba1')
+ }
+ // 取几组相近的长笔锋，一处发根抽出不同长度和反射色的毫丝。
+ function filaments(c,s){
+   const {phase,W,pal,facets:r}=s.ink,{silk,strength:S,light:L}=s.env;
+   if(silk<.1||W<5.4)return;
+   const dark=s.layer===0,side=s.layer===1,amp=min(1.2,silk);
+   const p=s.arr[(s.arr.length*.53)|0],dir=s.lightSide;
+   for(let group=0;group<(W>13?4:2);group++){
+     let v=group===0?-.84:group===1?.86:group===2?.25:-.36;
+     let sh=group%2===1;
+     const drift=(r[8+group]-.52)*.41;
+     for(let k=0;k<3;k++){
+       let u=.04+.13*k+r[3+group]*.21,end=.75+.22*r[2+group+k],d=(sh?-1:1)*(.024*k+.014*k*k);
+       const alpha=(k===0?.59:k===1?.38:.23)*amp;
+       const color=sh?fade(pal[0],alpha*.69):fade(k===0?'#fff6ca':pal[7],alpha*S);
+       blade(c,s,u,end,(v+d)*dir,(v+d+drift)*dir,(v+d*2-drift)*dir,.001,.13-.017*k,color,0,-.08)
+     }
+   }
+   if((side||s.layer===2)&&W>8){
+     let x=p.x0<506?-1:1;
+     let h=.54+.15*sin(phase+L*.89),p0=at(s,h,x*dir*.88);
+     wash(c,...p0,10,18,x<0?'#ffcd82':'#ffd3fd',.19*S);
+     const intensity=clamp(.68+.25*sin(phase));
+     for(let i=0;i<6;i++){
+       let place=x*dir*(.99-.1*i);
+       let y=h-.02+.055*r[22+i];
+       blade(c,s,y-.022*r[10+i],y+.013+.056*r[18+i],place,place,place,.015,.08,fade('#fff4bb',S*intensity*(1-i*.12)))
+     }
+   }
+ }
+ return {underneath,glows,parting,draw,prepare,skeleton:HairInk.skeleton}
+})();
+
+
+</script>
+<script>
+const Portrait=(()=>{
+const cache=new Map();
+function path(d){if(!cache.has(d))cache.set(d,new Path2D(d));return cache.get(d)}
+function pen(c){
+ let grad=(x,y,u,v,...co)=>{let g=c.createLinearGradient(x,y,u,v);co.forEach((a,i)=>g.addColorStop(i/(co.length-1),a));return g};
+ const fill=(d,p,s,w)=>{let a=path(d);c.fillStyle=p;c.fill(a);if(s){c.lineWidth=w;c.strokeStyle=s;c.stroke(a)}};
+ const glow=(x,y,w,h,col)=>{c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
+ return {grad,fill,glow}
+}
+function cap(c){
+ const {grad,fill}=pen(c);
+ fill('M408 179 Q401 107 456 79 Q540 29 605 87 C635 117 649 182 625 240 Q600 272 566 276 Q491 258 464 278 C409 259 394 216 408 179Z',grad(470,73,480,276,'#ab315b','#e8657f','#a32859','#5c1b45'),'#672040',1.3);
+}
+function head(c,st,eye,opt){
+ const {grad,fill,glow}=pen(c);
+ fill('M453 213C431 170 415 221 455 236Z',grad(433,188,452,227,'#ffb5ad','#ffe7da','#e35068'),'#832048',1);
+ fill('M431 206C434 188 442 204 443 211Q435 201 435 218Z','#bf3f66');
+ let face='M451 198 Q442 124 527 114 C579 110 612 155 598 202 Q594 228 569 262 C561 273 551 275 520 286 Q517 287 514 286 C488 272 462 251 454 224Z';
+ fill(face,grad(491,147,530,285,'#ffaba6','#ffe0cd','#fff3e6','#ffdacb'),'#8b2142',1.35);
+ c.save();c.clip(path(face));
+ glow(531,247,54,58,'#fff9e9ee');
+ glow(485,233,35,21,'#ff799cbb');glow(568,250,27,18,'#fc768dba');
+ glow(539,247,7,7,'#ffa08b89');
+ for(let s of st.locks)if(!s.satellite&&(s.layer===2||s.layer===3)){
+   c.save();
+   if(opt.old){c.translate(3,4.2);c.fillStyle='#e3557033';c.fill(s.path)}
+   else{
+    let dx=-5.4*(opt.light??-.45);
+    c.translate(dx,5);c.fillStyle='#d42c561d';c.fill(s.path);
+    c.translate(-dx*.55,-3.3);c.fillStyle='#d12f4e32';c.fill(s.path)
+   }
+   c.restore()
+ }
+ fill('M538 246Q541.2 249 537.6 250Q539 248 538 246Z','#b03a52');
+ fill('M537 243Q538.8 243 538.5 245.9Q537 246 537 243Z','#fffdf5');
+ fill('M519.2 265 Q524 261.25 530 265.7 Q525 263.75 519.2 265Z','#962a49');
+ glow(525.5,268,4.1,1.6,'#fff9eedd');
+ for(let i=0;i<7;i++){
+   let x=i<3?483+i*6:558+(i-3)*4.5,y=i<3?230+i*.48:247+(i-3)*.7;
+   c.fillStyle='#ea466a75';c.beginPath();c.ellipse(x,y,.62,3.25,-.21,0,Math.PI*2);c.fill()
+ }
+ c.restore();
+ MarchPair.draw(c,eye);
+}
+function crown(c){
+ const {grad,fill}=pen(c);
+ fill('M429 169 Q420 119 493 89 Q556 62 601 97 Q629 118 634 176 Q601 152 575 160 Q544 135 518 149 Q479 141 452 163Z',grad(476,74,502,163,'#a7345d','#ff8c85','#f48382','#ef6674'));
+}
+function brows(c){
+ const {fill}=pen(c);
+ fill('M478 186 Q489 174 507 186 Q508 187 508 188 C492 176 484 185 478 186Z','#8b2448');
+ fill('M572 191 C586 190 595 196 600 205 Q590 193 572 192Z','#8c2245')
+}
+function render(c,st,eye,opt){
+ let h=st.head;
+ const on=()=>{c.save();c.translate(508+h.x,277+h.y);c.rotate(h.r);c.translate(-508,-277)};
+ c.lineCap='round';c.lineJoin='round';
+ const engine=opt.old?HairInk:Silk;
+ const group=(layer,filter)=>{for(let s of st.locks)if(s.layer===layer&&(!s.satellite||s.satellite<=st.visible)&&(!filter||filter(s)))engine.draw(c,s,opt.detail!==false)};
+ const gear=opt.hat!==false,solo=opt.only===true;
+ engine.prepare(st,opt);
+ on();
+ const {fill,grad}=pen(c);
+ fill('M419 168 Q418 82 527 88 Q660 119 607 264 Q587 298 568 317 Q487 288 439 295 Q401 257 419 168Z',grad(421,180,579,318,'#742655','#67214b','#592044','#982b62'),'#5f1c47',1.1);
+ group(0);c.restore();
+ if(!solo)Outfit.body(c);
+ on();cap(c);if(!opt.old)Silk.underneath(c);group(1,s=>!s.id.includes('上翘'));
+ if(!solo)head(c,st,eye,opt);crown(c);
+ if(gear)Ornaments.hat(c);
+ else fill('M408 176C410 33 613 22 631 153Q595 135 562 116Q522 134 465 146Z',grad(465,72,475,155,'#de5373','#ff9290','#fa797f'),'#a82e56',1.1);
+ group(1,s=>s.id.includes('上翘'));
+ group(2);group(3);
+ if(!opt.old){Silk.glows(c,st);Silk.parting(c,st)}
+ if(!solo)brows(c);
+ for(const key of ['cross','heart','pin']){
+   const clip=st.pins?.find(p=>p.id===key);
+   if(clip&&opt[key]===false)continue;
+   c.save();
+   if(clip&&clip.strength<1)c.globalAlpha*=clip.strength*clip.strength;
+   Ornaments[key==='pin'?'pins':key](c);c.restore()
+ }
+ Ornaments.accent(c,st);
+ group(4);
+ if(opt.old)fill('M546 99 Q556 92 563 99 Q572 93 585 95 Q569 95 564 102 Q561 97 546 99','#ab2c5785');
+ c.restore();
+ if(!solo)Outfit.hand(c);
+ if(opt.guide||st.grab&&!opt.hideGrab){
+  on();HairInk.skeleton(c,st,opt.guide);c.restore()
+ }
+}
+return {render}
+})();
+
+</script>
+<script>
+const Scene=(()=>{
+ const {sin,cos,PI}=Math,H=HairMotion,E=H.envelope;
+ let sky=null,grain=null;
+ function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+ function back(){
+  if(!sky){sky=canvas(1920,1080);SpringSky.paint(sky.getContext('2d'))}
+  return sky
+ }
+ let seed=793242;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ const flakes=Array.from({length:65},(_,i)=>({x:rand()*2350,y:rand()*1300,r:rand()*PI*2,g:rand(),depth:i%6!==0?0:1,size:rand()}));
+ function paper(){
+   if(!grain){
+    grain=canvas(320,320);let c=grain.getContext('2d'),im=c.createImageData(320,320);
+    for(let k=0;k<im.data.length;k+=4){
+      const a=rand()+rand()-1;im.data[k]=a<0?59:255;im.data[k+1]=a<0?24:242;im.data[k+2]=a<0?63:234;im.data[k+3]=Math.abs(a)*12;
+    }
+    c.putImageData(im,0,0)
+   }
+   return grain
+ }
+ function petals(c,st,layer){
+   let t=st.time,w=st.air||0;
+   for(let p of flakes)if(p.depth===layer){
+    let speed=.58+p.g*.72+layer*.57;
+    let x=((p.x+speed*(w*180+t*28)+35*sin(2.4*t+p.r))%2350+2350)%2350-208;
+    let y=(p.y+t*speed*(46+p.size*28)+22*cos(t*2.86+p.r)+140)%1330-125;
+    let radius=(4+p.size*9)*(layer?1.9:1),ang=.98*sin(2.3*t+p.r)-.41-.3*st.wind;
+    const veil=layer?H.clamp((Math.hypot((x-960)*1.12,y-473)-273)/172):1;
+    c.save();c.translate(x,y);c.rotate(ang);c.scale(radius,radius*(.26+.61*Math.abs(cos(t*speed*2+p.r))));
+    c.globalAlpha=(.56+.33*p.size)*veil;
+    let g=c.createLinearGradient(-1,-.25,1,.8);g.addColorStop(0,'#ff93b6');g.addColorStop(.55,'#ffcfdb');g.addColorStop(1,'#fffef5');
+    c.fillStyle=g;c.beginPath();c.moveTo(-1.1,.22);c.bezierCurveTo(-.83,-.37,-.15,-.73,.86,-.43);
+    c.quadraticCurveTo(1,-.35,.7,-.06);c.quadraticCurveTo(1.24,-.22,1,.16);
+    c.bezierCurveTo(.45,.69,-.51,.39,-1.1,.22);c.fill();c.restore()
+   }
+ }
+ function eye(t,mode){
+   const p=t%12,film=mode==='film';
+   let u=0,v=0,lid=1;
+   if(film){
+     u=.12*E(p,0,1,1.5,1.85)-.38*E(p,1.69,1.97,4.1,4.6)+.27*E(p,5.13,5.43,6.3,6.87)-.2*E(p,7.17,7.52,8.4,9.3);
+     v=-.115*E(p,1.68,1.99,3.77,4.42)+.45*E(p,4.3,4.64,5.1,5.53)-.23*E(p,6.89,7.56,8.6,9.1);
+     lid=1-.075*E(p,2.5,3.27,3.75,4.11)-.18*E(p,4.32,4.69,5.1,5.6);
+   }
+   return {u,v,lid,blinkAge:Math.min(...[1.58,4.21,7.65,10.35].map(n=>p>=n?p-n:Infinity)),pupil:1+.018*sin(p*PI*.5),light:.07*sin(p*PI/3)}
+ }
+ function create(){
+    let s=H.create();s.air=0;s.mode='film';s.kick=-10;s.turn=-10;s.blown=1;s.reference=H.create(true,false);s.reference.mode='film';return s
+ }
+ function demo(s,what){
+   const center=what==='bangs';
+   const l=s.locks.find(l=>l.id===(center?'正中刘海':'左肩长鬓')),p=l.arr.at(-1);
+   s.demo={start:s.time,index:l.index,j:l.arr.length-1,ox:p.x,oy:p.y,center,meet:what==='meet'};
+   s.grab=null;s.kick=s.turn=-10;
+ }
+ function pull(s){
+   const d=s.demo,t=s.time-d.start;
+   if(d.meet){
+     // 演示仅指定一根发梢的轨迹。求解器不知道哪一对会遇到。
+     if(t>4){s.demo=null;s.grab=null;return}
+     const a=E(t,.23,1.15,1.4,2.5),b=E(t,1,1.83,2,2.55);
+     s.grab=t<.2||t>2.46?null:{index:d.index,j:d.j,x:d.ox-90*a-30*b,y:d.oy-20*a-50*b};
+     return
+   }
+   if(t>2.52){s.demo=null;s.grab=null;return}
+   // 两段相同手势。轻拉后短暂停留，再拨远，最后松手。
+   const k=E(t,.23,.79,3,4),g=E(t,1.25,1.82,3,4);
+   const x=d.center?d.ox-25*k-43*g:d.ox-36*k-69*g;
+   const y=d.center?d.oy-5*k-59*g:d.oy-11*k-66*g;
+   s.grab=t<.2?null:{index:d.index,j:d.j,x,y}
+ }
+ function contactOverlay(c,s){
+   const h=s.head;
+   c.save();c.translate(508+h.x,277+h.y);c.rotate(h.r);c.translate(-508,-277);
+   c.lineCap='round';c.lineJoin='round';
+   // 静态邻接只作背景。高亮线沿两束各自的导轨绘制，在实际接触处画横桥。
+   c.setLineDash([1,2]);c.lineWidth=.8;c.strokeStyle='#c9ebff87';
+   for(const e of s.links)if(!e.open){
+     const p=s.locks[e.a].arr[e.i],q=s.locks[e.b].arr[e.j];
+     c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke()
+   }
+   c.setLineDash([]);
+   function trace(color,width){
+     c.strokeStyle='#27172dcc';c.lineWidth=width+1.15;c.stroke();
+     c.strokeStyle=color;c.lineWidth=width;c.stroke()
+   }
+   function rail(l,j,color){
+     let a=l.arr,m=Math.round(j),lo=Math.max(0,m-1);
+     c.beginPath();c.moveTo(a[lo].x,a[lo].y);
+     for(let i=lo+1;i<=Math.min(m+1,a.length-1);i++)c.lineTo(a[i].x,a[i].y);
+     trace(color,1.05)
+   }
+   for(const e of s.encounters){
+     const A=s.locks[e.a],B=s.locks[e.b],p=A.arr[e.i],q=B.arr[e.j-1],r=B.arr[e.j];
+     const x=H.mix(q.x,r.x,e.t),y=H.mix(q.y,r.y,e.t);
+     const color=e.phase==='gather'?'#ffe393':'#58fff2';
+     rail(A,e.i,color);rail(B,e.k,color);
+     c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x,y);trace(color,.94);
+     c.beginPath();c.arc((p.x+x)/2,(p.y+y)/2,2.28,0,PI*2);
+     c.fillStyle='#2e1b3b';c.fill();trace(color,.92);
+     c.beginPath();c.arc((p.x+x)/2,(p.y+y)/2,.78,0,PI*2);c.fillStyle='#fff';c.fill()
+   }
+   for(const {x,y,strength,closed} of s.pins)if(closed){
+     c.globalAlpha=strength;
+     c.save();c.translate(x,y);c.rotate(PI/4);c.beginPath();c.rect(-3,-3,6,6);
+     c.fillStyle='#372342';c.fill();trace('#fff',1.24);
+     c.fillStyle='#fff';c.fillRect(-.82,-.82,1.64,1.64);c.restore()
+   }
+   c.restore()
+ }
+ function advance(s,opts={}){
+   if(s.demo)pull(s);
+   let t=s.time+H.dt,mode=s.mode=opts.mode||'film';
+   let k=t-s.kick,q=t-s.turn;
+   const burst=E(k,0,.24,.46,1.18)*s.blown*1.34;
+   const tilt=-1*E(q,0,.29,.36,.96)+.6*E(q,.4,.81,.99,1.64);
+   let sample=H.score(t,mode,opts.force,burst,tilt);
+   let a=1-Math.exp(-H.dt*27),head={};
+   for(let k of ['x','y','r'])head[k]=H.mix(s.head[k],sample.head[k],a);
+   if(mode==='film')sample.wind*=((opts.force??.65)/.65);
+   s.air+=sample.wind*H.dt;s.visible=opts.stray??11;
+   const ref=s.reference;ref.grab=s.grab;ref.mode=s.mode;ref.visible=s.visible;
+   H.step(ref,head,sample.wind,opts);
+   H.step(s,head,sample.wind,opts)
+ }
+ function camera(o={}){
+  let shot={meet:[473,243,3.52],portrait:[510,210,2.41],bangs:[528,168,5.28],left:[432,204,4.67],tips:[467,300,4.73]};
+  const [x,y,z]=o.view||shot[o.shot]||shot.portrait, k=z*(o.zoom||1);
+  return {k,oy:540-y*k,ox:960-x*k}
+ }
+ function pointer(s,u,v,opt){
+  let {k,oy,ox}=camera(opt);return H.local((u*1920-ox)/k,(v*1080-oy)/k,s.head)
+ }
+ function draw(c,s,o={}){
+   const W=c.canvas.width,A=c.canvas.height;
+   c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,A);c.scale(W/1920,A/1080);
+   let air=o.sky!==false&&!o.only;
+   if(air){
+    c.drawImage(back(),0,0);if(o.petals!==false)petals(c,s,0);
+    for(let i=0;i<49;i++){
+     const x=i*163.39%1950,y=774+Math.sin(i*3.76)*123+i*100%107,r=2.6*Math.max(0,sin(i*.51+s.time*3.14))**8;
+     c.fillStyle='#fffef2bd';c.fillRect(x-r*.35,y-r*2,.65*r,4*r);c.fillRect(x-r*2,y-r*.35,r*4,.65*r)
+    }
+   }
+   c.save();
+   const {k,oy,ox}=camera(o);
+   const pose=eye(s.time,s.mode),cut=H.clamp(o.cut??.5)*1920;
+   const part=(old,l,r)=>{
+    c.save();
+    if(l>0||r<1920){c.beginPath();c.rect(l,0,r-l,1080);c.clip()}
+    c.translate(ox,oy);c.scale(k,k);
+    const subject=old?s.reference:s;
+    if(old){subject.visible=s.visible;subject.head=s.head;subject.grab=s.grab}
+    Portrait.render(c,subject,pose,{...o,old:false,hideGrab:o.hideGrab??!!s.demo});
+    if(o.contacts&&!old)contactOverlay(c,s);
+    c.restore()
+   };
+   if(o.look==='split'){part(true,0,cut);part(false,cut,1920)}
+   else part(o.look==='old',0,1920);
+   if(o.look==='split'){c.fillStyle='#30193259';c.fillRect(cut-2,0,4,1080);c.fillStyle='#fffaf7';c.fillRect(cut-1,0,2,1080)}
+   c.restore();
+   if(air){
+    if(o.petals!==false)petals(c,s,1);
+    let g=c.createLinearGradient(0,400,1780,1000);
+    g.addColorStop(0,'#ffddb128');g.addColorStop(.47,'#ffe4c907');g.addColorStop(1,'#999de510');
+    c.fillStyle=g;c.fillRect(0,0,1920,1080);
+    c.setTransform(1,0,0,1,0,0);c.fillStyle=c.createPattern(paper(),'repeat');c.fillRect(0,0,W,A)
+   }
+   c.restore()
+ }
+ function sync(s,opts={}){
+   const changed=s.pins.some(clip=>clip.closed!==(opts[clip.id]!==false)||clip.closed&&clip.strength<1);
+   H.setPins(s,opts,true);
+   if(!changed)return;
+   for(const l of s.locks)if(l.fixed){
+     for(let i=1;i<l.arr.length;i++){
+       const p=l.arr[i],q=l.arr[i-1];
+       if(i<=l.fixed)p.v=p.d=0;
+       p.x=q.x+p.len*cos(p.angle+p.d);p.y=q.y+p.len*sin(p.angle+p.d)
+     }
+   }
+   H.resetContacts(s)
+ }
+ return {create,draw,advance,pointer,camera,demo,sync}
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), H=HairMotion;
+const el=$('frame'), c=el.getContext('2d'), divider=$('cut');
+const defaults={
+  look:'new',shot:'portrait',cut:.5,coupling:1,release:1,contacts:false,silk:1,shine:1,light:-.45,
+  mode:'film',force:.65,bend:1,drag:1,gravity:1,curl:1,stray:11,
+  sky:true,petals:true,hat:true,guide:false,only:false,fixed:false,slow:false,
+  cross:true,heart:true,pin:true,meet:true
+};
+if (document.body.hasAttribute('data-march-screen')) {
+  const inRoom = location.hostname === 'march.invalid';
+  function fitPanel() {
+    // CEF 147 reports the Windows display scale even for an unparented
+    // offscreen surface. Draw into its top-left 1280x720 physical texels.
+    if (!inRoom) return;
+    const dpr = window.devicePixelRatio || 1;
+    Object.assign(el.style, {position:'absolute', left:'0', top:'0',
+      width:(el.width / dpr)+'px', height:(el.height / dpr)+'px'});
+  }
+  fitPanel();
+  window.addEventListener('resize', fitPanel);
+  const wake = () => {
+  const options = {...defaults, ...{"shot":"left","mode":"manual","silk":1.4,"shine":0,"light":1,"curl":0.25,"stray":18,"force":0.6,"bend":1,"drag":1,"gravity":1.25}};
+  const scene = Scene.create();
+  H.setCurl(scene, options.curl);
+  Scene.sync(scene, options);
+  scene.mode = options.mode;
+  scene.visible = options.stray;
+
+  let painted = 0, announced = 0;
+  function draw() {
+    if (!c || c.isContextLost?.()) return;
+    Scene.draw(c, scene, options);
+    if (c.isContextLost?.()) return;
+    const now = performance.now();
+    painted = painted % 2147483647 + 1;
+    if (painted === 1 || now - announced >= 500) {
+      document.title = 'MARCH-LIVE-' + painted;
+      announced = now;
+    }
+  }
+  draw();
+  let previous = performance.now(), lastRaf = previous, remainder = 0;
+  function advance(now) {
+    remainder += Math.min(.15, Math.max(0, now - previous) / 1000);
+    previous = now;
+    if (remainder < H.dt) return;
+    while (remainder >= H.dt) {
+      Scene.advance(scene, options);
+      remainder -= H.dt;
+    }
+    draw();
+  }
+  function animate() {
+    lastRaf = performance.now();
+    advance(lastRaf);
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+  // CEF may stop requesting animation frames for an offscreen page.
+  // Both clocks use the same time accumulator, including after resumption.
+  setInterval(() => {
+    const now = performance.now();
+    if (now - lastRaf > 100) advance(now);
+  }, 1000 / 30);
+  };
+  if (inRoom) {
+    window.addEventListener('march-power', wake, {once:true});
+    document.title = 'MARCH-IDLE';
+  } else wake();
+  return;
+}
+let opt={...defaults},sim=Scene.create(),base=Scene.create(),demoButton=null,lastPair=null;
+let playing=true,last=0,debt=0,raf=0,timer,idle,hand=null,dragCut=null,clean=false;
+const clips=['cross','heart','pin'];
+const knob={},form=['contacts','guide','fixed','hat','sky','petals','only','slow','meet',...clips];
+const keys=['正中刘海','呆毛','左肩长鬓'].map(id=>sim.locks.findIndex(l=>l.id===id));
+const guides=sim.locks.filter(l=>!l.satellite).length;
+const shots=['portrait','bangs','left','tips','meet'];
+function note(msg,hold=1900){
+  clearTimeout(timer);$('note').textContent=msg;
+  if(hold)timer=setTimeout(()=>$('note').textContent='',hold)
+}
+function buttons(key){return document.querySelectorAll('[data-'+key+']')}
+function mark(key,value){
+  for(const b of buttons(key))b.setAttribute('aria-pressed',String(b.dataset[key]===value))
+}
+function tab(key){
+  mark('tab',key);for(const id of ['links','material','physics'])$(id).hidden=key!==id
+}
+function mode(value){
+  opt.mode=sim.mode=value;mark('mode',value)
+}
+function state(){
+  const s=opt.fixed?base:sim;
+  if(opt.fixed)for(const k of ['time','head','mode','wind','air'])base[k]=sim[k];
+  s.visible=opt.stray;
+  if(s.reference)for(const k of ['time','head','mode','wind','air','visible'])s.reference[k]=s[k];
+  return s
+}
+function write(id,value){
+  if($(id).textContent!==String(value))$(id).textContent=value
+}
+// 每对只统计一次。优先显示被拨动且累计滑移较大的一对，短暂保留刚分开的名字，方便慢放检查。
+function report(s){
+  const old=opt.look==='old',active=!old&&opt.meet&&!opt.fixed&&opt.coupling>0;
+  const events=active?s.encounters:[];
+  let selected=null,together=0,priority=-1;
+  for(const e of events){
+    if(e.phase==='gather')together++;
+    const direct=s.grab&&(s.grab.index===e.a||s.grab.index===e.b);
+    const rank=(direct?1e5:0)+e.slide+Math.min(e.age,1);
+    if(rank>priority){selected=e;priority=rank}
+  }
+  write('touching',events.length-together);write('gathered',together);
+  if(!active)lastPair=null;
+  if(selected){
+    const names=s.locks[selected.a].id+' × '+s.locks[selected.b].id;
+    const slide='\n累计滑动 '+(100*selected.slide/s.locks[selected.a].len).toFixed(1)+'%（按前一束全长计）';
+    lastPair={names,time:s.time,slide};
+    write('pair',names+'　·　'+(selected.phase==='gather'?'聚拢中':'接触中')+slide)
+  }else if(lastPair&&s.time-lastPair.time<1.3){
+    write('pair',lastPair.names+'　·　已分开'+lastPair.slide)
+  }else{
+    write('pair',old?'06 只保留初始邻束联动。切至 07 可调节发夹与新接触。':
+      opt.fixed?'取消「固定发束」可恢复运动。':
+      !opt.meet?'已关闭新接触。可重播「发束相遇」对照运动。':
+      !opt.coupling?'联动强度为零。调高「原有邻束与拨发演示」中的强度可恢复接触。':
+      sim.demo?opt.contacts?'白色菱形是发夹固定点，灰蓝线连接原有邻束。':'观察发梢，勾选「显示接点」查看接触位置。':
+      '点击「发束相遇」，看两束头发如何靠拢、滑动、分开。')
+  }
+}
+function paint(){
+  const s=state();
+  Scene.draw(c,s,opt);
+  if(!sim.demo&&demoButton){demoButton.classList.remove('running');demoButton=null}
+  $('live').textContent=playing?(opt.fixed?'已固定':sim.demo?'演示中':opt.slow?'慢速模拟':'模拟中'):'已暂停';
+  const meter=opt.look==='old'&&s.reference?s.reference:s;
+  const links=meter.links||[],loose=links.reduce((n,e)=>n+Number(e.open),0);
+  write('joined',links.length-loose);write('loose',loose);report(s);
+  $('live').classList.toggle('idle',!playing||opt.fixed);
+  $('seconds').textContent=(opt.mode==='film'?s.time%12:s.time).toFixed(1);
+  for(let i=0;i<keys.length;i++){
+    const l=meter.locks[keys[i]],p=l.arr.at(-1);
+    const v=Math.hypot(p.x-p.x0,p.y-p.y0)/l.len*100;
+    $('m'+i).style.width=Math.min(100,v)+'%';$('b'+i).textContent=v.toFixed(1)+'%'
+  }
+}
+function loop(t){
+  raf=0;
+  if(!playing)return;
+  if(last)debt+=Math.min(.15,Math.max(0,(t-last)/1000))*(opt.slow ? .25 : 1);
+  last=t;
+  let n=0;
+  while(debt>=H.dt){Scene.advance(sim,opt);debt-=H.dt;n++}
+  if(n)paint();
+  raf=requestAnimationFrame(loop)
+}
+function fit(){
+  const w=el.getBoundingClientRect().width;
+  const dpr=Math.max(window.devicePixelRatio||1,playing?1.25:2);
+  const width=Math.round(H.clamp(w*dpr,720,playing?2304:3840)/16)*16;
+  if(el.width!==width){el.width=width;el.height=width*9/16}
+  cutPosition(opt.cut);paint()
+}
+function run(value){
+  playing=value;last=0;debt=0;
+  if(playing&&!raf)raf=requestAnimationFrame(loop);
+  $('playicon').setAttribute('d',playing?'M8 5V19M16 5V19':'M6 4L19 12L6 20Z');
+  $('play').title=(playing?'暂停':'继续')+' (空格)';
+  $('play').setAttribute('aria-label',playing?'暂停':'继续');
+  fit()
+}
+function stats(){
+  $('stats').textContent=guides+' 束主发　·　'+opt.stray+' 缕伴生细发　·　每秒 120 次物理解算'
+}
+function knobFor(group,key,title,min,max,scale,caption){
+  const row=document.createElement('div'),input=document.createElement('input');
+  const out=document.createElement('output'),head=document.createElement('div'),label=document.createElement('label');
+  input.id='k-'+key;input.type='range';input.min=min;input.max=max;input.step=1;
+  label.htmlFor=input.id;label.textContent=title;
+  row.className='knob';head.className='head';head.append(label,out);row.append(head,input);$(group).appendChild(row);
+  function update(){
+    const n=Math.round(opt[key]*scale);
+    input.value=n;input.style.setProperty('--p',(n-min)*100/(max-min)+'%');
+    out.textContent=caption(n);input.setAttribute('aria-valuetext',out.textContent)
+  }
+  input.oninput=()=>{
+    opt[key]=Number(input.value)/scale;
+    if(key==='curl'){H.setCurl(sim,opt.curl);H.setCurl(base,opt.curl)}
+    if(key==='force'){
+      release();sim.kick=sim.turn=-10;
+      if(opt.mode!=='breeze')mode('manual')
+    }
+    update();stats();if(!playing)paint()
+  };
+  input.ondblclick=()=>{if(!input.disabled){input.value=defaults[key]*scale;input.oninput()}};
+  knob[key]=update
+}
+const pct=n=>n+'%';
+knobFor('linkKnobs','coupling','联动强度',0,150,100,pct);
+knobFor('linkKnobs','release','分开距离',50,150,100,pct);
+knobFor('material','silk','丝缕密度',0,140,100,pct);
+knobFor('material','shine','发丝光泽',0,160,100,pct);
+knobFor('material','light','光源位置',-100,100,100,n=>n<0?'偏左 '+(-n)+'%':n>0?'偏右 '+n+'%':'正中');
+knobFor('material','curl','发梢卷度',25,155,100,pct);
+knobFor('material','stray','伴生细发',0,sim.locks.length-guides,1,n=>n+' 缕');
+knobFor('physics','force','风向与强度',-120,120,100,n=>n>0?'向右 '+n+'%':n<0?'向左 '+(-n)+'%':'无风');
+knobFor('physics','bend','弯曲刚度',48,160,100,pct);
+knobFor('physics','drag','阻尼',50,175,100,pct);
+knobFor('physics','gravity','重力',0,190,100,n=>(n/100).toFixed(2)+' g');
+function check(){
+  for(const k of form)$(k).checked=opt[k];
+  $('sky').disabled=opt.only;$('petals').disabled=opt.only||!opt.sky;
+  const old=opt.look==='old';
+  for(const k of clips){
+    $(k).disabled=old;
+    $(k).checked=old||opt[k]
+  }
+  const count=clips.filter(k=>opt[k]).length;
+  write('clipHint',old?'06 保留全部发饰':count+'/3　点击摘下或夹上');
+  $('meet').disabled=$('contacts').disabled=old;
+  $('meet').checked=!old&&opt.meet;
+  $('contacts').checked=!old&&opt.contacts;
+  $('contacts').title=old?'切换至 07 或对照模式查看':'在 07 画面上显示夹点、初始邻束和新接触';
+  $('newState').hidden=old;
+  $('pinLegend').hidden=old||!opt.contacts||!count
+}
+function sync(){
+  Scene.sync(sim,opt);Scene.sync(base,opt)
+}
+for(const k of form)$(k).onchange=()=>{
+  opt[k]=$(k).checked;check();
+  if(k==='meet'||clips.includes(k)){
+    Scene.sync(base,opt);
+    if(!playing&&clips.includes(k)&&opt[k]&&!opt.fixed){
+      run(true);note('继续播放，发夹逐渐扣紧');return
+    }
+    if(!playing)Scene.sync(sim,opt)
+  }
+  if(k==='fixed'){release();note(opt.fixed?'发束随头固定':'已恢复弹性')}
+  paint()
+};
+// 两套模型接收同一组输入，暂停时切换视图不会推进模拟时间。
+function cutPosition(value){
+  opt.cut=H.clamp(value);
+  $('comparison').style.setProperty('--cut',100*opt.cut+'%');
+  divider.setAttribute('aria-valuenow',Math.round(opt.cut*100));
+  divider.setAttribute('aria-valuetext','06 发束联动 '+Math.round(opt.cut*100)+'%');
+  const w=el.getBoundingClientRect().width;
+  $('oldLabel').hidden=w*opt.cut<151;
+  $('newLabel').hidden=w*(1-opt.cut)<(clean?192:136)
+}
+function look(key){
+  const split=key==='split';
+  opt.look=key;mark('look',key);$('comparison').hidden=!split;
+  if(!split)dragCut=null;
+  const version=key==='old'?'06':'07';
+  write('meterTitle',version+' 发梢偏移');write('modelLabel',version+' 邻束');
+  $('hint').textContent=split?'拖动分隔线，双击居中':'拖动发梢，松手看回弹';
+  cutPosition(opt.cut);check()
+}
+function shot(key){opt.shot=key;mark('shot',key)}
+for(const b of buttons('tab'))b.onclick=()=>tab(b.dataset.tab);
+for(const b of buttons('look'))b.onclick=()=>{look(b.dataset.look);paint()};
+for(const b of buttons('shot'))b.onclick=()=>{shot(b.dataset.shot);paint()};
+divider.onpointerdown=e=>{
+  if(e.button!==0||dragCut!==null)return;
+  dragCut=e.pointerId;divider.setPointerCapture(dragCut)
+};
+divider.onpointermove=e=>{
+  if(dragCut!==e.pointerId)return;
+  const rect=el.getBoundingClientRect();
+  cutPosition((e.clientX-rect.left)/rect.width);
+  if(!playing)paint()
+};
+divider.onpointerup=divider.onlostpointercapture=divider.onpointercancel=e=>{
+  if(dragCut===e.pointerId){dragCut=null;paint()}
+};
+divider.ondblclick=()=>{cutPosition(.5);paint()};
+divider.onkeydown=e=>{
+  const d=e.shiftKey ? .1 : .01;
+  const keys={ArrowLeft:opt.cut-d,ArrowRight:opt.cut+d,Home:0,End:1,Enter:.5};
+  if(Object.hasOwn(keys,e.key)){e.preventDefault();cutPosition(keys[e.key]);paint()}
+};
+function restart(play=true){
+  release();lastPair=null;
+  sim=Scene.create();base=Scene.create();dragCut=null;
+  if(opt.curl!==1){H.setCurl(sim,opt.curl);H.setCurl(base,opt.curl)}
+  sync();
+  for(const update of Object.values(knob))update();
+  stats();mode(opt.mode);look(opt.look);shot(opt.shot);note('');
+  if(play)run(true)
+}
+for(const b of buttons('mode'))b.onclick=()=>{
+  release();const m=b.dataset.mode;mode(m);
+  if(m==='film'){opt.force=defaults.force;restart();return}
+  sim.turn=sim.kick=-10;
+  if(m==='shake')opt.force=0;else if(!opt.force)opt.force=defaults.force;
+  knob.force();run(true)
+};
+$('reset').onclick=()=>{opt={...defaults};$('neighbours').open=false;tab('links');restart()};
+$('play').onclick=()=>run(!playing);
+function still(){
+  release();mode('manual');opt.force=0;sim.kick=sim.turn=-10;
+  knob.force()
+}
+function demo(which,button){
+  still();opt.fixed=false;
+  if(which==='meet'){
+    if(opt.look==='old')opt.look='new';
+    opt.shot='meet';tab('links');restart(false)
+  }else{
+    check();shot(which==='bangs'?'bangs':'tips')
+  }
+  Scene.demo(sim,which);
+  demoButton=button;button.classList.add('running');run(true)
+}
+$('meetDemo').onclick=()=>demo('meet',$('meetDemo'));
+$('bangsDemo').onclick=()=>demo('bangs',$('bangsDemo'));
+$('leftDemo').onclick=()=>demo('left',$('leftDemo'));
+$('stop').onclick=()=>{
+  still();run(true);note('已停风')
+};
+$('tilt').onclick=()=>{
+  release();
+  if(opt.mode==='film'||opt.mode==='shake'){mode('manual');opt.force=0;knob.force()}
+  sim.turn=sim.time;run(true)
+};
+$('gust').onclick=()=>{
+  if(opt.fixed){note('先取消「固定发束」，再试阵风');return}
+  release();sim.blown=opt.force<0?-1:1;
+  mode('manual');opt.force=0;knob.force();sim.kick=sim.time;run(true)
+};
+function xy(e){
+  const r=el.getBoundingClientRect();
+  return Scene.pointer(sim,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,opt)
+}
+el.onpointerdown=e=>{
+  if(hand!==null||e.button!==0)return;
+  if(opt.fixed){note('取消「固定发束」后可拖动发梢');return}
+  const rect=el.getBoundingClientRect();
+  const old=opt.look==='old'||(opt.look==='split'&&(e.clientX-rect.left)/rect.width<opt.cut);
+  const h=H.pick(old&&sim.reference?sim.reference:sim,...xy(e));
+  if(!h){note('请按住发梢拖动');return}
+  release();sim.grab=h;
+  if(sim.reference)sim.reference.grab=h;
+  hand=e.pointerId;el.setPointerCapture(hand);
+  note(sim.locks[h.index].id+'　·　松手回弹',0);
+  if(!playing)run(true);else paint()
+};
+el.onpointermove=e=>{
+  if(hand!==e.pointerId||!sim.grab)return;
+  const [x,y]=xy(e);Object.assign(sim.grab,{x,y})
+};
+function release(){
+  if(demoButton){demoButton.classList.remove('running');demoButton=null}
+  sim.demo=null;sim.grab=null;
+  if(sim.reference)sim.reference.grab=null;
+  hand=null;note('')
+}
+el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+  if(hand===e.pointerId){release();if(!playing)paint()}
+};
+function wake(){
+  clearTimeout(idle);document.body.classList.remove('quiet');
+  if(clean)idle=setTimeout(()=>document.body.classList.add('quiet'),2400)
+}
+function focus(value){
+  clean=value;document.body.classList.toggle('clean',clean);
+  wake();fit();
+  if(!clean)$('focus').focus({preventScroll:true})
+}
+$('focus').onclick=()=>focus(true);
+$('exit').onclick=()=>focus(false);
+document.addEventListener('pointermove',()=>{if(clean)wake()});
+let keyboardNavigation=false;
+document.addEventListener('pointerdown',()=>{keyboardNavigation=false;if(clean)wake()});
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const key=e.key.toLowerCase();
+  if(key==='tab')keyboardNavigation=true;
+  if(key==='escape'&&clean){focus(false);return}
+  if(e.repeat){if(key===' ')e.preventDefault();return}
+  if(key==='f'){focus(!clean);return}
+  if(key==='m'){$('meetDemo').click();return}
+  if(key==='c'){look(opt.look==='split'?'new':'split');paint();return}
+  if(shots[Number(key)-1]){shot(shots[Number(key)-1]);paint();return}
+  if(key===' '&&!(keyboardNavigation&&e.target.matches('input[type=checkbox],button'))){
+    e.preventDefault();run(!playing)
+  }
+});
+$('save').onclick=e=>{
+  const out=document.createElement('canvas');
+  out.width=e.shiftKey?1920:3840;out.height=out.width*9/16;
+  const s=state(),pose={...s,grab:null,reference:s.reference?{...s.reference,grab:null}:null};
+  const name=opt.look==='split'?'同帧对照':opt.only?'透明发型':'发束';
+  const file='三月-'+name+'-'+(opt.look==='old'?'06-联动':opt.look==='split'?'06与07':'07-相遇')+'-'+out.height+'p.png';
+  Scene.draw(out.getContext('2d'),pose,{...opt,guide:false,contacts:false});
+  out.toBlob(blob=>{
+    if(!blob){note('导出失败，请重试');return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    note('已生成 '+out.width+' × '+out.height+' 静帧')
+  },'image/png')
+};
+window.addEventListener('resize',fit);
+document.addEventListener('visibilitychange',()=>{last=0});
+tab('links');restart()
+})();
+
+</script>
+</body></html>

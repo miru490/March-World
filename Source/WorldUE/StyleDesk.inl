@@ -1,0 +1,12 @@
+// 03-ART-12A. Desk render surfaces, indexed by the original part IDs.
+    {TEXT("Cup.paper"),TEXT("SM_Cup_paper"),TEXT("M_Tea"),Wrap,0,0.0911036f,0xEEE6D4,1.00000f,true},
+    {TEXT("Cup.rim"),TEXT("SM_Cup_rim"),TEXT("M_Tea"),Wrap,1,0.0235748f,0xF2EFE8,1.00000f,true},
+    {TEXT("Cup.tea"),TEXT("SM_Cup_tea"),TEXT("M_Tea"),Wrap,2,0.7533617f,0x95562D,1.00000f,true},
+    {TEXT("Cup.band"),TEXT("SM_Cup_band"),TEXT("M_Tea"),Wrap,3,0.1828098f,0xAC5339,1.00000f,true},
+    {TEXT("Bottle.base"),TEXT("SM_Bottle_base"),TEXT("M_Flask"),Wrap,0,0.2163973f,0xACC2C5,1.00000f,true},
+    {TEXT("Bottle.wrap"),TEXT("SM_Bottle_wrap"),TEXT("M_Flask"),Wrap,1,0.4962244f,0x295068,1.00000f,true},
+    {TEXT("Bottle.top"),TEXT("SM_Bottle_top"),TEXT("M_Flask"),Wrap,2,0.6449060f,0xAEC6C9,1.00000f,true},
+    {TEXT("Bottle.neck"),TEXT("SM_Bottle_neck"),TEXT("M_Flask"),Wrap,3,0.7633791f,0xBBCDCD,1.00000f,true},
+    {TEXT("Bottle.cap"),TEXT("SM_Bottle_cap"),TEXT("M_Flask"),Wrap,4,0.7184782f,0xEDDEC5,1.00000f,true},
+    {TEXT("Mouse.shell"),TEXT("SM_Mouse_shell"),TEXT("M_Pointer"),Wrap,0,0.8902092f,0xD9DAD3,1.00000f,true},
+    {TEXT("Mouse.wheel"),TEXT("SM_Mouse_wheel"),TEXT("M_Pointer"),Wrap,1,0.8760986f,0x192D32,1.00000f,true},

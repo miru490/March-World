@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="920" viewBox="0 0 1380 920" font-family="Microsoft YaHei UI,Microsoft YaHei,sans-serif">
+<title>双路电动车 · 随车双轨接线图</title><rect width="1380" height="920" fill="#f5f3eb"/>
+<defs><pattern id="wood" width="80" height="23" patternUnits="userSpaceOnUse"><path d="M0 9q35 -8 80 0M0 18q35 -4 80 0" fill="none" stroke="#8f6044" opacity=".13"/></pattern></defs>
+<text x="48" y="61" fill="#143532" font-size="38" font-weight="700" text-anchor="start">双路电动车　随车双轨怎么接</text>
+<text x="1330" y="55" fill="#13695d" font-size="19" font-weight="400" text-anchor="end">《世界》　07　 /　俯视　 /　单位 mm</text>
+<rect x="40" y="95" width="780" height="770" fill="#fffef9" rx="18" stroke="none" stroke-width="2" />
+<rect x="842" y="95" width="498" height="770" fill="#fffef9" rx="18" stroke="none" stroke-width="2" />
+<text x="76" y="145" fill="#143532" font-size="25" font-weight="700" text-anchor="start">01　把供电口和两条滑轨放在板上</text>
+<text x="76" y="179" fill="#143532" font-size="19" font-weight="400" text-anchor="start">以板心为原点。车头朝上，正 X 向前，正 Y 向右。</text>
+<text x="430" y="227" fill="#143532" font-size="19" font-weight="700" text-anchor="middle">↑　车头　+X</text>
+<rect x="102" y="255" width="656" height="472" fill="#efcc94" rx="6" stroke="#b98554" stroke-width="2" />
+<rect x="102" y="255" width="656" height="472" fill="url(#wood)" rx="5" stroke="none" stroke-width="2" />
+<path d="M102 651H758" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M102 571H758" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M102 491H758" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M102 411H758" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M102 331H758" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M110 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M190 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M270 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M350 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M430 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M510 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M590 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M670 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<path d="M750 255V727" fill="none" stroke="#886346" stroke-width="1" stroke-linejoin="round" opacity=".38" stroke-dasharray="4 7"/>
+<rect x="106" y="423" width="240" height="240" fill="#244947" rx="6" stroke="none" stroke-width="2" />
+<text x="224" y="528" fill="#fffef9" font-size="31" font-weight="700" text-anchor="middle">#49</text>
+<text x="224" y="562" fill="#fffef9" font-size="19" font-weight="400" text-anchor="middle">虚拟供电口</text>
+<rect x="326" y="431" width="20" height="64" fill="#f6b050" rx="1" stroke="none" stroke-width="2" />
+<text x="304" y="472" fill="#fffef9" font-size="26" font-weight="700" text-anchor="middle">+</text>
+<rect x="326" y="591" width="20" height="64" fill="#f6b050" rx="1" stroke="none" stroke-width="2" />
+<text x="304" y="632" fill="#fffef9" font-size="26" font-weight="700" text-anchor="middle">−</text>
+<rect x="346" y="423" width="80" height="80" fill="#cc7841" rx="2" stroke="#8d4720" stroke-width="2" />
+<text x="386" y="470" fill="#381e0d" font-size="21" font-weight="700" text-anchor="middle">#7</text>
+<rect x="346" y="591" width="80" height="80" fill="#cc7841" rx="2" stroke="#8d4720" stroke-width="2" />
+<text x="386" y="638" fill="#381e0d" font-size="21" font-weight="700" text-anchor="middle">#8</text>
+<rect x="442" y="263" width="80" height="80" fill="#cc7841" rx="2" stroke="#8d4720" stroke-width="2" />
+<text x="482" y="310" fill="#381e0d" font-size="21" font-weight="700" text-anchor="middle">#9</text>
+<rect x="442" y="583" width="80" height="80" fill="#cc7841" rx="2" stroke="#8d4720" stroke-width="2" />
+<text x="482" y="630" fill="#381e0d" font-size="21" font-weight="700" text-anchor="middle">#10</text>
+<rect x="378" y="343" width="80" height="80" fill="#fff7e9" rx="3" stroke="#a1461e" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="418" y="389" fill="#a1461e" font-size="17" font-weight="700" text-anchor="middle">合</text>
+<rect x="538" y="343" width="80" height="80" fill="#a1461e" rx="4" stroke="none" stroke-width="2" />
+<text x="578" y="390" fill="#fffef9" font-size="20" font-weight="700" text-anchor="middle">#11</text>
+<path d="M533 383h-68m12 -8l-12 8 12 8" fill="none" stroke="#a1461e" stroke-width="3" stroke-linejoin="round" />
+<text x="642" y="392" fill="#a1461e" font-size="32" font-weight="700" text-anchor="start">K</text>
+<rect x="378" y="503" width="80" height="80" fill="#fff7e9" rx="3" stroke="#13695d" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="418" y="549" fill="#13695d" font-size="17" font-weight="700" text-anchor="middle">合</text>
+<rect x="538" y="503" width="80" height="80" fill="#13695d" rx="4" stroke="none" stroke-width="2" />
+<text x="578" y="550" fill="#fffef9" font-size="20" font-weight="700" text-anchor="middle">#12</text>
+<path d="M533 543h-68m12 -8l-12 8 12 8" fill="none" stroke="#13695d" stroke-width="3" stroke-linejoin="round" />
+<text x="642" y="552" fill="#13695d" font-size="32" font-weight="700" text-anchor="start">J</text>
+<text x="106" y="776" fill="#143532" font-size="19" font-weight="400" text-anchor="start">深色为断位，虚线框为合位。两块滑铜各向左走 40 mm。</text>
+<text x="106" y="814" fill="#13695d" font-size="18" font-weight="400" text-anchor="start">接线铜与滑铜按真实接触通电。两条轨道互不相交。</text>
+<text x="872" y="145" fill="#143532" font-size="25" font-weight="700" text-anchor="start">02　两台电机分开接线</text>
+<text x="872" y="187" fill="#143532" font-size="18" font-weight="400" text-anchor="start">端子依次为定子正、定子负、刷 1、刷 2。</text>
+<rect x="872" y="218" width="438" height="102" fill="#f4eee3" rx="10" stroke="none" stroke-width="2" />
+<rect x="890" y="236" width="64" height="65" fill="#a1461e" rx="9" stroke="none" stroke-width="2" />
+<text x="922" y="279" fill="#fffef9" font-size="32" font-weight="700" text-anchor="middle">K</text>
+<text x="976" y="256" fill="#a1461e" font-size="18" font-weight="700" text-anchor="start">右轮  +Y　定子正绕</text>
+<text x="976" y="297" fill="#143532" font-size="25" font-weight="700" text-anchor="start">9　8　9　8</text>
+<rect x="872" y="336" width="438" height="102" fill="#e5f2eb" rx="10" stroke="none" stroke-width="2" />
+<rect x="890" y="354" width="64" height="65" fill="#13695d" rx="9" stroke="none" stroke-width="2" />
+<text x="922" y="397" fill="#fffef9" font-size="32" font-weight="700" text-anchor="middle">J</text>
+<text x="976" y="374" fill="#13695d" font-size="18" font-weight="700" text-anchor="start">左轮  −Y　定子反绕</text>
+<text x="976" y="415" fill="#143532" font-size="25" font-weight="700" text-anchor="start">10　8　10　8</text>
+<text x="872" y="513" fill="#143532" font-size="25" font-weight="700" text-anchor="start">03　先选实物轨，再绑定键</text>
+<text x="872" y="555" fill="#143532" font-size="18" font-weight="400" text-anchor="start">Ctrl+B 进入，L 选到 #11，Shift+K。</text>
+<text x="872" y="589" fill="#143532" font-size="18" font-weight="400" text-anchor="start">再按 L 选到 #12，Shift+J。</text>
+<text x="872" y="623" fill="#143532" font-size="18" font-weight="400" text-anchor="start">Ctrl+G 中选车板，J 绑定板上七件。</text>
+<path d="M873 653H1307" fill="none" stroke="#d1d5c8" stroke-width="2" stroke-linejoin="round" />
+<text x="874" y="696" fill="#143532" font-size="19" font-weight="700" text-anchor="start">空格</text>
+<text x="1008" y="696" fill="#143532" font-size="19" font-weight="400" text-anchor="start">双轮驱动</text>
+<text x="874" y="735" fill="#143532" font-size="19" font-weight="700" text-anchor="start">只按 K</text>
+<text x="1008" y="735" fill="#143532" font-size="19" font-weight="400" text-anchor="start">留右轮，向左转</text>
+<text x="874" y="774" fill="#143532" font-size="19" font-weight="700" text-anchor="start">只按 J</text>
+<text x="1008" y="774" fill="#143532" font-size="19" font-weight="400" text-anchor="start">留左轮，向右转</text>
+<text x="874" y="813" fill="#143532" font-size="19" font-weight="700" text-anchor="start">全部松开</text>
+<text x="1008" y="813" fill="#143532" font-size="19" font-weight="400" text-anchor="start">退回断位，等车滑停</text>
+<text x="43" y="898" fill="#13695d" font-size="17" font-weight="400" text-anchor="start">实操示例　 /　高车板 118 × 164 × 44　 /　轮料各 68 × 68 × 68　 /　原料和安装位置可自行调整</text>
+</svg>

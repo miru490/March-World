@@ -1,0 +1,24 @@
+SADIE spatial audio data
+
+Gavin Kearney (2016). SADIE Virtual Loudspeaker Database.
+University of York. https://doi.org/10.15124/89aac2f4-2caa-4c01-8dcb-6771635e1a1c
+Original measurements, subject 002 (KU100)
+https://www.york.ac.uk/sadie-project/database_old.html
+
+Copyright 2016, University of York.
+
+The Windows game includes three spherical harmonic encodings of the
+subject 002 head-related impulse responses through Resonance Audio.
+The encoded responses use orders 1, 2 and 3 at 48 kHz. The original
+measurements were transformed for spatial audio processing.
+
+Resonance Audio generated HRTF assets
+Copyright 2018 Google Inc. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0.
+See SADIE.txt and ResonanceAudio.txt in this directory.
+https://www.apache.org/licenses/LICENSE-2.0
+
+The data is provided without warranties, including implied warranties
+of merchantability or fitness for a particular purpose, to the extent
+permitted by applicable law.
